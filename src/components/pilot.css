@@ -1,0 +1,119 @@
+.pilot {
+  width: min(92%, 730px);
+  margin: auto;
+  padding: 30px 0 60px;
+}
+.pilot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 28px;
+  color: var(--text);
+  font-size: 14px;
+}
+.pilot-top .brand {
+  color: var(--ink);
+}
+.pilot h1 {
+  font-size: clamp(32px, 4vw, 45px);
+  line-height: 1.1;
+}
+.pilot p {
+  margin: 16px 0;
+}
+.pilot h2 {
+  margin-top: 25px;
+}
+.pilot-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.pilot table {
+  margin-top: 18px;
+}
+.pilot .text-link {
+  display: flex;
+  margin-top: 23px;
+  font-size: 14px;
+}
+.pilot .button {
+  white-space: normal;
+  text-align: center;
+  padding: 10px 17px;
+}
+.pilot .pilot-small {
+  font-size: 14px;
+}
+.pilot fieldset {
+  border: none;
+  padding: 0;
+  margin: 23px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pilot legend {
+  font-size: 17px;
+  font-weight: 630;
+  margin-bottom: 12px;
+}
+.pilot fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: #f4f6f6;
+  cursor: pointer;
+  font-size: 15px;
+}
+.pilot fieldset label:has(:checked) {
+  box-shadow: 0 0 0 1px #0e705f;
+  background: #e1f6ee;
+}
+.pilot input[type="radio"] {
+  min-height: 0;
+  height: 16px;
+  width: 16px;
+  margin: 0;
+  accent-color: var(--teal);
+  flex-shrink: 0;
+}
+.pilot-demo {
+  margin: 22px 0;
+  border-radius: 18px;
+  padding: 22px;
+  background: var(--ink);
+  color: white;
+}
+.pilot-demo .job-toggle {
+  color: var(--ink);
+  margin-bottom: 19px;
+}
+.pilot-demo h2 {
+  margin: 0;
+}
+.pilot-demo p {
+  color: #e0ebf1;
+}
+.pilot-demo .job-bars {
+  margin-bottom: 0;
+}
+@media (max-width: 460px) {
+  .pilot .card {
+    padding: 18px;
+  }
+  .pilot .job-toggle {
+    font-size: 12px;
+  }
+  .pilot .job-toggle button {
+    padding: 8px;
+  }
+  .pilot-top .brand {
+    font-size: 27px;
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "saath",
+  "version": "1.0.0",
+  "description": "Saath life-cover continuity planner",
+  "main": "index.js",
+  "scripts": {
+    "dev": "tsx watch server/index.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/domain.test.ts",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src server tests scripts docs public/methods.html public/pitch.html *.json *.ts index.html README.md",
+    "format:check": "prettier --check src server tests scripts docs public/methods.html public/pitch.html *.json *.ts index.html README.md",
+    "benchmark": "tsx scripts/benchmark.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
+    "express": "^5.3.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.22.0"
+  }
+}

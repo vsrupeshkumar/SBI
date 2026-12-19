@@ -1,0 +1,623 @@
+/* Dashboard and scenario comparison */
+:root {
+  --paper: #f6f7f6;
+  --ink: #0e263f;
+  --border: #dfe5e8;
+}
+header {
+  background: #ffffffd9;
+  border-color: #18395310;
+}
+header .header-inner {
+  height: 76px;
+}
+header .export {
+  border-color: #ced8de;
+  box-shadow: 0 1px 2px #061b310a;
+}
+header .sample {
+  color: #5c6773;
+}
+header .profile span {
+  background: #fce1bd;
+  color: #743812;
+}
+.hero {
+  padding: clamp(42px, 3.8vw, 60px) 0 clamp(60px, 5.15vw, 80px);
+}
+.hero:before {
+  inset: -77px calc((100% - 100vw) / 2) -72px;
+  background:
+    linear-gradient(90deg, #fffcf3aa, transparent 66%),
+    url("/munnar.webp") center bottom/100% 100% no-repeat;
+  mask-image: linear-gradient(black 88%, transparent);
+}
+.hero .greeting {
+  font-size: 16px;
+  font-weight: 580;
+  gap: 9px;
+  margin-bottom: 20px;
+}
+.hero .greeting svg {
+  width: 22px;
+}
+.hero h1 {
+  font-size: clamp(44px, 5.15vw, 75px);
+  letter-spacing: -0.032em;
+  line-height: 1.04;
+  font-weight: 590;
+}
+.hero h1 em {
+  font: 500 1.085em/0.94 var(--serif);
+  font-style: italic;
+  letter-spacing: -0.036em;
+  color: #086954;
+}
+.hero h1 .short {
+  color: #934415;
+}
+.hero p {
+  margin: 15px 0 26px;
+}
+.hero-actions .text-link {
+  font-weight: 570;
+}
+.hero .family-pass {
+  width: min(76%, 465px);
+  margin-top: -21px;
+}
+.hero-actions .primary {
+  font-size: 15px;
+}
+.hero .flip {
+  top: calc(100% + 20px);
+}
+.stats {
+  padding: 24px 0;
+  box-shadow:
+    0 5px 15px #15384c07,
+    0 1px 3px #15384c09;
+  background: linear-gradient(115deg, #ffffffc9, #ffffffed);
+  border: 1px solid #fff;
+  border-radius: 21px;
+}
+.stats button {
+  padding: 0 9%;
+}
+.stats .metric-icon {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  aspect-ratio: 1;
+  border-radius: 15px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+  box-shadow: inset 0 0 0 1px #10294106;
+}
+.stats button:hover .metric-icon {
+  transform: translateY(-4px) rotate(-5deg) scale(1.04);
+}
+.stats .metric-icon svg {
+  stroke-width: 1.7;
+  display: block;
+  color: inherit;
+  margin: 0;
+}
+.icon-0 {
+  background: #e6f3f0;
+  color: #0e7666;
+}
+.icon-1 {
+  background: #e7effb;
+  color: #315981;
+}
+.icon-2 {
+  background: #fff0d9;
+  color: #b06208;
+}
+.icon-3 {
+  background: #efedfb;
+  color: #6654a6;
+}
+.stat {
+  font-size: 14px;
+}
+.stat strong {
+  font-size: clamp(22px, 1.87vw, 27px);
+  letter-spacing: -0.025em;
+  font-weight: 625;
+}
+.lower {
+  gap: 22px;
+  margin-top: 22px;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+}
+.card:not(.stats),
+.premium-timeline,
+.download-card {
+  border-radius: 20px;
+  box-shadow:
+    0 2px 4px #14263803,
+    0 6px 18px #14263804;
+}
+.cashflow {
+  display: flex;
+  flex-direction: column;
+}
+.cashflow h2 {
+  letter-spacing: -0.025em;
+  font-weight: 640;
+}
+.cashflow .segmented {
+  background: #f0f3f4;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  color: #4d6171;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend span:before {
+  display: block;
+  content: "";
+  width: 19px;
+  border-top: 3px solid #12806f;
+  border-radius: 1px;
+}
+.legend span + span:before {
+  border-top: 3px dashed #ce6b12;
+}
+.plot {
+  height: auto;
+  min-height: 146px;
+  flex: 1;
+  margin: 44px 20px 50px 49px;
+}
+.plot button i,
+.plot button strong,
+.plot button[aria-pressed="true"]:before {
+  top: var(--y);
+}
+.plot button {
+  bottom: 0;
+}
+.plot button span {
+  bottom: -34px;
+}
+.plot button[aria-pressed="true"]:before {
+  bottom: 0;
+}
+.plot button .dip-dot,
+.plot button[aria-pressed="true"] .dip-dot {
+  top: var(--low);
+  border-color: #ce6b12;
+}
+.plot button[aria-pressed="true"] .dip-dot {
+  background: #ce6b12;
+  border-color: white;
+  box-shadow: 0 0 0 5px #ce6b1226;
+}
+.chart-foot {
+  font-size: 14px;
+  gap: 18px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.chart-foot > b {
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.chart-foot span:last-child b {
+  color: #9c4e0a;
+}
+.stress {
+  background:
+    radial-gradient(ellipse 88% 81% at 102% -6%, #456f92, transparent),
+    linear-gradient(112deg, #0c223c, #103351);
+}
+.stress h2 {
+  font-size: clamp(26px, 8.5cqw, 35px);
+  font-weight: 550;
+  letter-spacing: -0.014em;
+}
+.stress .eyebrow {
+  font-size: 11px;
+  color: #ffce92;
+  margin-bottom: 11px;
+}
+.stress .weather {
+  top: 10%;
+  width: min(27cqw, 100px);
+  right: 8%;
+}
+.stress label {
+  margin-top: 22px;
+}
+.stress label strong {
+  font-variant-numeric: tabular-nums;
+}
+.forecast-result {
+  border-top: 1px solid #ffffff2e;
+  margin: 13px 0 0;
+  padding-top: 17px;
+  width: 100%;
+}
+.forecast-result strong {
+  font-size: 20px;
+  font-weight: 590;
+  letter-spacing: -0.01em;
+}
+.forecast-result p {
+  font-size: 14px;
+  color: #dbe6ef;
+  margin: 3px 0 0;
+}
+.stress .text-link {
+  color: #ffda9f;
+  gap: 10px;
+}
+.stress .text-link:hover {
+  color: #fff;
+}
+.page-heading {
+  margin: 42px 0 25px;
+}
+.page-heading h1 {
+  font-size: clamp(36px, 4vw, 51px);
+}
+.adjustment {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  background: linear-gradient(120deg, #f2faf7, #fff);
+  border: 1px solid #b9d9d2;
+}
+.adjust-copy {
+  min-width: 0;
+}
+.adjust-copy .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.adjust-copy h3 {
+  font-size: 23px;
+  letter-spacing: -0.018em;
+}
+.adjust-copy p {
+  font-size: 15px;
+  margin: 8px 0 15px;
+}
+.adjust-action {
+  display: grid;
+  gap: 9px;
+  justify-items: center;
+  flex: 0 0 246px;
+}
+.adjust-action small {
+  font-size: 12px;
+  color: #506478;
+  text-align: center;
+}
+.change-list {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.change-list span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.change-list span b:first-child {
+  margin-right: 5px;
+}
+.change-list small,
+.extra {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #def2e9;
+  color: #0a6756;
+  font-size: 13px;
+  font-weight: 650;
+}
+.extra {
+  display: inline-block;
+  white-space: nowrap;
+}
+.export-dialog {
+  border: none;
+  border-radius: 24px;
+  width: min(94vw, 490px);
+  color: var(--ink);
+  padding: 28px;
+  box-shadow: 0 16px 44px #04172d24;
+}
+.export-dialog::backdrop {
+  background: #091b3075;
+  backdrop-filter: blur(6px);
+}
+.export-dialog[open] {
+  animation: rise 0.28s ease-out;
+}
+.export-dialog p {
+  margin: 5px 0 18px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.export-dialog .note {
+  font-size: 13px;
+}
+.export-dialog .format-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  text-align: left;
+  margin-top: 12px;
+}
+.format-option:first-of-type {
+  background: #f2faf7;
+  border-color: #b4dace;
+}
+.format-option svg:first-child {
+  color: var(--teal);
+}
+.format-option span {
+  flex: 1;
+}
+.format-option small {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 450;
+}
+.export-dialog .format-option:hover {
+  background: #e8f5ef;
+  border-color: var(--teal);
+}
+@media (max-width: 1210px) {
+  .stats button {
+    padding: 0 7%;
+  }
+  .stats .metric-icon {
+    width: 43px;
+  }
+  .chart-foot {
+    font-size: 13px;
+    gap: 10px;
+  }
+}
+@media (max-width: 1040px) {
+  .stats button {
+    gap: 10px;
+    padding: 0 6%;
+  }
+  .stat {
+    font-size: 13px;
+  }
+  .stat strong {
+    font-size: 21px;
+  }
+  .stats .metric-icon {
+    width: 38px;
+    border-radius: 12px;
+  }
+  .metric-icon svg {
+    width: 21px;
+  }
+  .lower {
+    grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .chart-foot span b {
+    display: block;
+    margin: 0;
+  }
+  .hero .family-pass {
+    width: 84%;
+    margin-top: -14px;
+  }
+  .hero .greeting {
+    margin-bottom: 12px;
+  }
+  .hero-actions .primary {
+    font-size: 14px;
+  }
+}
+@media (max-width: 860px) {
+  header .header-inner {
+    height: 66px;
+  }
+  .stats {
+    padding: 0 12px;
+  }
+  .stats button {
+    padding: 16px;
+  }
+  .stat {
+    font-size: 14px;
+  }
+  .lower {
+    grid-template-columns: 1fr;
+  }
+  .adjustment {
+    display: grid;
+    gap: 18px;
+  }
+  .adjust-action {
+    justify-items: start;
+  }
+  .stress .weather {
+    top: 9%;
+  }
+}
+@media (max-width: 740px) {
+  .hero {
+    padding: 24px 0 13px;
+    gap: 23px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 11vw, 57px);
+  }
+  .hero .greeting {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .hero p {
+    font-size: 15px;
+    margin: 11px auto 17px;
+    max-width: 355px;
+  }
+  .hero .family-pass {
+    width: min(84%, 370px);
+    margin: 4px 0 58px;
+  }
+  .hero .flip {
+    top: calc(100% + 15px);
+  }
+  .hero:before {
+    background:
+      linear-gradient(#fffdf947, #fffffe24 45%, transparent 75%),
+      url("/munnar.webp") 73% bottom/auto 100%;
+    bottom: -85px;
+  }
+  .stats {
+    padding: 0 4px;
+  }
+  .stats button {
+    gap: 9px;
+    padding: 14px 10px;
+  }
+  .stat {
+    font-size: clamp(11px, 3vw, 14px);
+  }
+  .stat strong {
+    font-size: clamp(16px, 4.8vw, 22px);
+  }
+  .stats .metric-icon {
+    width: clamp(32px, 9.6vw, 42px);
+    border-radius: 11px;
+  }
+  .metric-icon svg {
+    width: 20px;
+  }
+  .legend {
+    gap: 13px;
+    font-size: 12px;
+    margin-top: 11px;
+  }
+  .legend span {
+    gap: 6px;
+  }
+  .legend span:before {
+    width: 14px;
+  }
+  .plot {
+    margin: 44px 11px 49px 35px;
+  }
+  .chart-foot {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .chart-foot > b {
+    font-size: 13px;
+  }
+  .chart-foot span b {
+    font-size: 13px;
+  }
+  .adjust-action {
+    justify-items: center;
+  }
+  .adjust-action .button {
+    width: 100%;
+  }
+  .adjust-copy h3 {
+    font-size: 21px;
+  }
+  .export-dialog {
+    padding: 20px;
+  }
+  .lower {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 374px) {
+  .stats button {
+    padding: 12px 7px;
+    gap: 5px;
+  }
+  .hero-actions .primary {
+    font-size: 13px;
+  }
+  .legend {
+    font-size: 11px;
+    gap: 9px;
+  }
+  .change-list span {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .chart-foot span b {
+    font-size: 12px;
+  }
+}
+.plot button[aria-pressed="true"] {
+  z-index: 1;
+}
+.result-card h2 span,
+.slider-value span {
+  margin-left: 0.32em;
+}
+.hero p b {
+  white-space: nowrap;
+}
+.hero-copy,
+.forecast-result,
+.chart-foot span {
+  overflow-wrap: anywhere;
+}
+.hero .greeting span {
+  min-width: 0;
+}
+@media (max-width: 740px) {
+  .plot button strong {
+    top: 0;
+    margin-top: -18px;
+  }
+  .plot {
+    margin-top: 52px;
+  }
+  .hero-actions {
+    flex-wrap: wrap;
+  }
+  .hero p {
+    max-width: 100%;
+  }
+  .chart-foot {
+    align-items: flex-start;
+  }
+  .chart-foot span {
+    min-width: 0;
+    flex: 1;
+  }
+  .chart-foot span:last-child {
+    text-align: right;
+  }
+}

@@ -1,0 +1,749 @@
+.planner-shortcuts,
+.timing-entry,
+.timing-entry strong,
+.timing-title > div + div,
+.timing-settings,
+.timing-settings summary,
+.timing-intro,
+.timing-buffer h3,
+.timing-buffer > div,
+.timing-key,
+.timing-key span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.planner-shortcuts {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0 0 21px;
+}
+.planner-shortcuts button:first-child,
+.timing-entry strong {
+  color: var(--teal);
+}
+.timing-entry {
+  width: 100%;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 23px auto 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 450;
+  text-align: left;
+}
+.timing-entry strong {
+  gap: 6px;
+}
+.timing-entry:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.payday {
+  margin-top: 28px;
+  font-variant-numeric: tabular-nums;
+}
+.back-to-planner {
+  color: var(--text);
+  font-size: 14px;
+  gap: 6px;
+}
+.timing-title {
+  margin: 12px 0 23px;
+}
+.timing-title h1 {
+  font-size: clamp(36px, 4vw, 50px);
+}
+.timing-title p {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.timing-title > div + div {
+  gap: 22px;
+}
+.payday .timing-controls {
+  padding: 21px 27px 14px;
+}
+.timing-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 2fr;
+  gap: 25px;
+}
+.timing-controls label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 590;
+}
+.timing-controls select {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 530;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 13px;
+  color: var(--ink);
+  border: 1px solid #d5dfdf;
+  border-radius: 10px;
+  background-color: #fcfdfc;
+  cursor: pointer;
+}
+.timing-range {
+  align-self: center;
+  border-left: 1px solid var(--border);
+  padding-left: 30px;
+  margin-left: 7px;
+}
+.timing-range label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.timing-range b {
+  color: #985014;
+}
+.timing-range input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #f29943 var(--amount),
+    #e9edef var(--amount)
+  );
+}
+.timing-range input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 6px;
+  background: #e9edef;
+}
+.timing-range input[type="range"]::-moz-range-progress {
+  height: 6px;
+  background: #f29943;
+  border-radius: 6px;
+}
+.timing-settings {
+  justify-content: space-between;
+  align-items: start;
+  position: relative;
+  margin-top: 12px;
+}
+.timing-settings details {
+  margin: 0;
+  width: 100%;
+}
+.timing-settings summary {
+  width: max-content;
+  max-width: calc(100% - 68px);
+  list-style: none;
+  font-size: 13px;
+  color: var(--teal);
+  gap: 6px;
+}
+.timing-settings summary::-webkit-details-marker {
+  display: none;
+}
+.timing-settings details[open] summary svg:last-child,
+.timing-changes button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.timing-settings button {
+  position: absolute;
+  right: 0;
+  font-size: 13px;
+  color: var(--text);
+  gap: 5px;
+}
+.timing-overrides {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.timing-rule {
+  font-size: 14px;
+  margin: 15px 3px -6px;
+}
+.timing-title .text-link {
+  white-space: nowrap;
+}
+.timing-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 21px;
+  margin: 21px 0;
+}
+.timing-pair > section,
+.payday .timing-ledger {
+  padding: clamp(24px, 2.4vw, 36px);
+}
+.timing-pair > section {
+  overflow-wrap: anywhere;
+}
+.timing-result {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: linear-gradient(140deg, #102d4b 0%, #0a263e 65%, #0f4151);
+  color: #fff;
+}
+.timing-result:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.13;
+  background: url("/munnar.webp") center bottom/auto 65% no-repeat;
+  mask-image: linear-gradient(transparent 43%, black 100%);
+}
+.timing-intro {
+  justify-content: space-between;
+  gap: 17px;
+  padding-right: 6px;
+}
+.timing-result .eyebrow {
+  color: #ffcc8e;
+  margin-bottom: 14px;
+}
+.timing-result h2 {
+  font-size: clamp(34px, 3.6vw, 54px);
+  font-weight: 560;
+  letter-spacing: -0.038em;
+  line-height: 1.02;
+}
+.timing-result em {
+  font: 480 1.09em/0.9 var(--serif);
+  font-style: italic;
+  color: #ffdaaa;
+}
+.timing-result > p {
+  margin: 22px 0;
+  color: #d8e4ed;
+  max-width: 48ch;
+}
+.timing-result p b {
+  color: #fff;
+}
+.date-tile {
+  position: relative;
+  flex-shrink: 0;
+  transform: perspective(380px) rotateY(-16deg) rotateX(9deg) rotateZ(9deg);
+  width: 81px;
+  border-radius: 13px;
+  color: var(--ink);
+  text-align: center;
+  background: linear-gradient(150deg, #fffcf4 30%, #fff 72%, #dadfdf);
+  box-shadow:
+    0 2px #c0c3c6,
+    0 3px white,
+    0 5px #9ea7ac,
+    0 6px #e6e7e7,
+    0 8px #939da2,
+    2px 18px 21px #010e2080,
+    inset 0 0 0 1px #fff9;
+}
+.date-tile span {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  background: linear-gradient(140deg, #ffbd70, #ef7d29);
+  color: #542704;
+  border-radius: 12px 12px 0 0;
+  font-size: 12px;
+  line-height: 1;
+  padding: 12px 0 6px;
+  font-weight: 800;
+  box-shadow: inset 0 -1px 2px #c2652480;
+}
+.date-tile strong {
+  display: block;
+  font-size: 38px;
+  line-height: 1.15;
+  padding-bottom: 3px;
+  letter-spacing: -0.05em;
+}
+.date-tile i {
+  position: absolute;
+  left: 15px;
+  top: -7px;
+  background: linear-gradient(
+    90deg,
+    #515e68,
+    #f7fbff 44%,
+    #aebfcb 61%,
+    #697a87
+  );
+  width: 7px;
+  height: 15px;
+  border-radius: 7px;
+  box-shadow:
+    0 2px 1px #603216,
+    1px 1px 4px #0006;
+}
+.date-tile i + i {
+  left: auto;
+  right: 15px;
+}
+.timing-track {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 6px 0 28px;
+  gap: 4px;
+  text-align: center;
+}
+.timing-track > div {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  position: relative;
+  font-size: 14px;
+  color: #dfebf0;
+}
+.timing-track b {
+  color: white;
+  font-size: 17px;
+}
+.timing-track i {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background: #b7e6de;
+  position: relative;
+  box-shadow: 0 0 0 4px #174659;
+  align-self: center;
+}
+.timing-track > div:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 39px;
+  left: 50%;
+  width: calc(100% + 4px);
+  border-top: 1px dashed #9ab3c6;
+}
+.timing-track .timing-due i {
+  background: #ffaf64;
+  box-shadow: 0 0 0 4px #714f30;
+}
+.timing-track .timing-due b,
+.timing-track .timing-due span {
+  color: #ffcf94;
+}
+.timing-buffer {
+  padding: 19px 22px;
+  border-radius: 15px;
+  margin-top: auto;
+  border: 1px solid #ffffff24;
+  background: #072235a6;
+}
+.timing-buffer h3 {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  color: #e2ecf1;
+  gap: 8px;
+}
+.timing-buffer > div {
+  display: grid;
+  margin-top: 17px;
+  grid-template-columns: 1fr 30px 1fr;
+  gap: 14px;
+  font-size: 13px;
+  color: #cddae2;
+}
+.timing-buffer strong {
+  display: block;
+  color: white;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 600;
+  line-height: 1.16;
+  margin-top: 5px;
+  letter-spacing: -0.02em;
+}
+.timing-buffer > div span + svg + span strong {
+  color: #99eed3;
+}
+.timing-pair .timing-changes {
+  padding-bottom: 24px;
+}
+.timing-changes .eyebrow {
+  margin-bottom: 10px;
+}
+.timing-changes h2 {
+  font-size: clamp(23px, 2.15vw, 31px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.timing-changes p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.timing-list {
+  margin: 19px 0 13px;
+}
+.timing-list > div,
+.timing-math > div {
+  display: grid;
+  grid-template-columns: 0.9fr repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 15px;
+  text-align: right;
+  padding: 7px 0;
+  border-bottom: 1px solid #e8edee;
+  color: var(--text);
+}
+.timing-list > div > :first-child,
+.timing-math > div > :first-child {
+  text-align: left;
+}
+.timing-list b,
+.timing-list strong,
+.timing-math b {
+  color: var(--ink);
+}
+.timing-list > div.timing-labels {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 550;
+}
+.payday .increase {
+  color: #096955;
+  font-weight: 640;
+}
+.payday .release {
+  color: #93400b;
+  font-weight: 620;
+}
+.timing-changes button {
+  font-size: 14px;
+  gap: 6px;
+  color: var(--teal);
+}
+.timing-changes .keep-timing {
+  margin-top: 13px;
+  font-size: 14px;
+}
+.timing-key {
+  font-size: 13px;
+  color: var(--text);
+  gap: 20px;
+}
+.timing-key span {
+  gap: 6px;
+}
+.timing-key span:before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #b55b12;
+  border-radius: 50%;
+}
+.timing-key span + span:before {
+  background: var(--teal);
+}
+.timing-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 8px;
+  margin: 22px 0 26px;
+}
+.timing-months button {
+  font-size: 14px;
+  border-radius: 10px;
+  color: #176759;
+  background: #edf7f4;
+  padding: 11px 3px;
+  display: grid;
+  gap: 6px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.timing-months button span {
+  line-height: 1.25;
+  font-size: 13px;
+}
+.timing-months button.short {
+  background: #fff0e0;
+  color: #974510;
+}
+.timing-months button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.timing-months button:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+.timing-inspector {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 40px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding: 16px 0 10px;
+}
+.timing-inspector p,
+.timing-ledger > p {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.timing-ledger > p {
+  font-size: 13px;
+}
+.timing-math > div {
+  grid-template-columns: 1.2fr 1fr 1fr;
+  overflow-wrap: anywhere;
+}
+.timing-math > div:last-child {
+  color: var(--ink);
+  border: 0;
+}
+.timing-method {
+  margin: 0 0 40px;
+}
+.timing-method p {
+  max-width: 90ch;
+}
+.timing-research p {
+  margin-top: 14px;
+}
+.timing-research .pitch-downloads {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 1020px) {
+  .timing-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+  .timing-inputs {
+    gap: 15px;
+  }
+  .timing-range {
+    padding-left: 17px;
+    margin-left: 0;
+  }
+  .timing-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .timing-list > div {
+    font-size: 14px;
+  }
+  .timing-track > div {
+    font-size: 13px;
+  }
+  .timing-inspector {
+    grid-template-columns: 1fr 1.5fr;
+    gap: 24px;
+  }
+  .timing-buffer {
+    padding: 16px;
+  }
+  .date-tile {
+    width: 66px;
+  }
+  .timing-buffer > div {
+    gap: 6px;
+  }
+}
+@media (max-width: 830px) {
+  .timing-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timing-title {
+    align-items: start;
+    flex-direction: column;
+  }
+  .timing-result > p {
+    max-width: none;
+  }
+  .timing-controls label {
+    font-size: 13px;
+  }
+  .timing-overrides {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .timing-inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .timing-range {
+    grid-column: 1/-1;
+    border: 0;
+    padding: 0;
+  }
+  .timing-range label {
+    margin-bottom: 1px;
+  }
+  .timing-title > div + div {
+    flex-direction: row-reverse;
+    align-self: flex-start;
+  }
+  .timing-title .button {
+    min-height: 42px;
+  }
+  .timing-inspector {
+    display: block;
+  }
+  .timing-math {
+    margin-top: 12px;
+  }
+  .timing-ledger .section-title {
+    flex-wrap: wrap;
+  }
+  .timing-entry {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 6px 10px;
+  }
+  .timing-entry strong {
+    grid-column: 2;
+  }
+}
+@media (max-width: 600px) {
+  .payday {
+    margin-top: 21px;
+  }
+  .timing-title {
+    gap: 14px;
+    margin: 9px 0 18px;
+  }
+  .timing-title p,
+  .timing-title button {
+    font-size: 14px;
+  }
+  .timing-rule {
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 0;
+  }
+  .payday .timing-controls,
+  .timing-pair > section,
+  .payday .timing-ledger {
+    padding: 18px;
+  }
+  .timing-inputs {
+    gap: 12px 7px;
+    grid-template-columns: 0.95fr 1fr 1fr;
+  }
+  .timing-controls label {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .timing-controls select {
+    padding: 8px 5px;
+    font-size: 15px;
+  }
+  .timing-range label {
+    font-size: 14px;
+  }
+  .timing-settings {
+    margin-top: 3px;
+  }
+  .timing-settings button,
+  .timing-settings summary {
+    font-size: 12px;
+  }
+  .timing-overrides,
+  .timing-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .timing-pair {
+    margin: 15px 0;
+  }
+  .timing-pair .timing-result {
+    padding: 25px 20px 20px;
+  }
+  .timing-result .eyebrow {
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+  .timing-result > p {
+    font-size: 14px;
+    margin: 18px 0;
+  }
+  .date-tile strong {
+    font-size: 32px;
+  }
+  .timing-track {
+    margin: 4px 0 20px;
+  }
+  .timing-track > div {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .timing-track b {
+    font-size: 15px;
+  }
+  .timing-track > div:not(:last-child):before {
+    top: 34px;
+  }
+  .timing-buffer {
+    padding: 14px;
+  }
+  .timing-buffer h3 {
+    font-size: 13px;
+  }
+  .timing-buffer > div {
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .timing-changes p,
+  .timing-changes .keep-timing {
+    font-size: 14px;
+  }
+  .timing-list {
+    margin-top: 14px;
+  }
+  .timing-list > div,
+  .timing-math > div {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .timing-list > div.timing-labels {
+    font-size: 12px;
+  }
+  .timing-key {
+    font-size: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .timing-entry {
+    font-size: 14px;
+  }
+  .planner-shortcuts button {
+    font-size: 14px;
+    text-align: left;
+  }
+}
+@media (max-width: 375px) {
+  .payday .timing-controls {
+    padding: 15px 10px;
+  }
+  .timing-controls label {
+    font-size: 11px;
+  }
+  .timing-range label {
+    font-size: 13px;
+  }
+  .timing-title > div + div {
+    gap: 11px;
+  }
+  .timing-title .button {
+    padding: 0 15px;
+  }
+  .timing-buffer h3 {
+    font-size: 12px;
+  }
+  .timing-intro {
+    gap: 10px;
+  }
+  .date-tile {
+    width: 59px;
+  }
+  .timing-list > div {
+    font-size: 12px;
+  }
+}

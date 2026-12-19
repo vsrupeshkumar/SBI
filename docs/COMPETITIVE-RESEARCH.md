@@ -1,0 +1,73 @@
+# Saath competitive research and benchmark
+
+**Positioning:** Premium continuity planning for irregular-income households. Saath tells a family which shock would break its plan, how much opening reserve would keep every modeled premium funded, and which deadline drives that number.
+
+## New comparison and dated cash flows
+
+The main research brief is [Keeping life premiums funded between paydays](../public/methods.html). It compares the published methods of Thawakar and Srivastava, Loisel and colleagues, Valla and colleagues, Feldman and colleagues, the timing experiments of Casaburi and Willis, the rural Indian experiments of Cole and colleagues, Superfluid and Etherisc. Each entry links to the primary source and describes which part informed the implementation. These are research and product analogues. This is a comparison of tasks and methods, with no verified claim that any of these groups entered the hackathon.
+
+### Why an exact solution is possible
+
+Let the saved annual savings total be T, initial premium reserve R, monthly premium P, and the original contribution and maximum contribution in earning month i be bᵢ and cᵢ. Every month may have a different expected payday. Deposits delayed by up to D days can only improve on the case in which every deposit is delayed exactly D days. That case is chronological, even if some individual earlier arrivals would reorder the deposits. At deadline t let k(t) count the latest arrivals strictly before the deadline. Let Bₖ and Cₖ be the sums of bᵢ and cᵢ through k, with zero at k = 0.
+
+1. **Minimum extra opening reserve A** equals the largest positive value of tP − R − min(T, Cₖ), or zero. No plan can deposit more by that date. The schedule that fills the earliest available capacity until T achieves every one of those upper bounds simultaneously. This proves both necessity and sufficiency.
+2. **Minimum rupees shifted M** equals the largest positive value of tP − R − A − Bₖ, or zero. Let xₖ be cumulative revised deposits minus Bₖ. Every feasible solution has xₖ at least that deficit. It begins and ends at zero, and each increment lies in [−bᵢ, cᵢ − bᵢ]. Reaching M requires at least M rupees of increases. One construction moves M from the latest original contributions to the earliest spare capacity. At a prefix that requires M, at least M original rupees remain after that prefix and at least M capacity is free within it. This transfer attains xₖ = min(M, Cₖ − Bₖ, T − Bₖ) at every prefix, satisfying every required lower bound.
+3. **Avoid tying cash up early.** Any schedule moving exactly M must increase monotonically to a peak of M and then decrease monotonically, since any reversal would spend more than M of positive increments. Choose the first prefix requiring M. On its left, propagate lower bounds forward by monotonicity and backward by available capacity. On its right, propagate backward by monotonicity and forward by the maximum release bᵢ. These are necessary lower bounds for any optimum. The resulting sequence respects all the step bounds and has the smallest cumulative extra amount at each prefix among such schedules. Taking successive differences produces the actual revised savings.
+4. **Delay tolerance.** For each deadline needing deposits beyond opening cash, find the last expected payday necessary to cover cumulative premiums. Subtract its date from the due date and deduct one day for the strict cutoff. Take the minimum over deadlines. If cash alone covers the year, there is no dependence on payroll. A negative tolerance means the schedule already fails without any delay.
+
+All arithmetic for savings is in whole rupees. Once the original forecast is available, the deadline scan, passes over the bounds and delay scan take linear time and linear space in the number of periods. This is a specialized robust scheduling problem. The time bound refers to the date solver and excludes baseline construction.
+
+### Validation
+
+[Benchmark results](../public/payday-benchmark.csv) reproduce with `npm run --silent benchmark`. The 2027 sample crosses 31 payday settings, 31 premium-day settings and 61 delay settings. Requested days beyond month end collapse to the last calendar day. The grid assigns no frequencies or probabilities. A separate date replay in `scripts/benchmark.ts` checks the original schedule, earliest-capacity rule and revised schedule. Only 22,163 settings both fail under the original and can be repaired without additional reserve. In those, the revised schedule shifts ₹1,200 on average against ₹5,388 for the earliest-capacity rule. Another 4,930 pass unchanged and 31,528 need extra reserve.
+
+The domain tests enumerate feasible integer schedules for 19,440 four-period inputs and compare extra cash, total changes and cumulative early saving to the optimum. An independent date replay checks another 450 seeded profiles with variable monthly paydays. Those are software checks. Empirical persistency, liquidity costs and user acceptance require a consented field trial. No predictive model was trained or evaluated against an insurer portfolio.
+
+## Earlier research on income amount shocks
+
+### Academic analogues
+
+| Research                                                                                                              | Verified method                                                                                                                                                                                                                                                                       | What Saath takes from it                                                                                                                                                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fier and Liebenberg, _Life Insurance Lapse Behavior_ (2013), University of Mississippi                                | The abstract describes a household-level empirical model of voluntary lapse. It reports associations with large income shocks and purchase of replacement policies, with age moderating the income relationship. The full text was unavailable, so the exact estimator is unverified. | Test income timing and affordability. A funding shortfall is a modeled cash-flow event. Actual lapse also depends on policy rules, behavior and other factors. [DOI](https://doi.org/10.1080/10920277.2013.803438)                                                                     |
+| Gaurav, Cole and Tobacman, _Marketing Complex Financial Products in Emerging Markets_ (2011), IGIDR, Harvard and Penn | Randomized field experiment involving 600 small-scale farmers in Gujarat. The abstract reports take-up rising from 8% to 16% with financial education. The outcome was rainfall-insurance purchase.                                                                                   | Use plain-language deadlines and a concrete savings action. Treat adoption and continuity as different outcomes in a future pilot. [DOI](https://doi.org/10.1509/jmkr.48.spl.s150)                                                                                                     |
+| Bertsimas and Sim, _The Price of Robustness_ (2004), MIT                                                              | Budgeted robust optimization reformulates uncertain constraints as a tractable linear optimization problem and controls conservatism through an uncertainty budget.                                                                                                                   | Keep the shock set visible and show the cost of protecting against it. Saath uses a specialized prefix calculation for a single three-month shock. [DOI](https://doi.org/10.1287/opre.1030.0065) · [Open manuscript](https://www.robustopt.com/references/Price%20of%20Robustness.pdf) |
+
+## Crypto insurance analogues
+
+| Project                              | Verified decision mechanism                                                                                                                                                                                                 | Product lesson                                                                                                                                                                                                                                                                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Etherisc Generic Insurance Framework | An oracle passes external facts such as flight delay or cancellation to a product contract. Parametric cover uses defined external triggers. Its public GIF V3 repository contains the contract framework.                  | Make the trigger and decision rule legible. Saath's triggers are scenario inputs and cash-flow bounds, and it exports the calculation so a judge can reproduce it. [Oracle roles](https://docs.etherisc.com/gif/roles) · [GIF V3 repository](https://github.com/etherisc/gif-next)                         |
+| Nexus Mutual                         | The current claim process describes evidence review by a committee, generally a 2-of-3 majority in a voting window, followed by a cooldown and redemption for accepted payouts. Certain products use a designated assessor. | Make the transition from input to decision explainable. Nexus assesses a claim after a loss. Saath shows the funding deadline before a missed payment. [Claims documentation](https://docs.nexusmutual.io/protocol/claims-assessment) · [Public contracts](https://github.com/NexusMutual/smart-contracts) |
+
+These are research and product analogues. Public documentation and repository landing pages establish their methods and published repositories. Same-event entrant identities, social accounts, and private implementations were unverified. The comparison uses no claims of first-to-market novelty or head-to-head wins against these products.
+
+## Implemented algorithm
+
+For each of the ten contiguous three-month windows, lower earnings by the selected percentage during that window. For month i, savings capacity C_i is 20% of positive income after expenses, rounded down to whole rupees. For monthly premium P, the minimum opening reserve for the window is:
+
+`max(0, max over t of (t × P − Σ C_i through t))`
+
+**Necessity.** A deadline can use only opening cash and the capacity of months up to that deadline. Any reserve below the maximum deficit misses at least one deadline.
+
+**Sufficiency.** Contribute each month up to its available capacity and the amount that still needs funding through December. Before this cap binds, all available capacity is used. When the cap binds, the reserve can already cover every remaining premium. Neither rule counts funds arriving after a deadline against that deadline. The same future-blind rule is used in all windows. The maximum across windows is the minimum opening reserve that covers the specified scenario set under this model. Calculation time is O(windows × months).
+
+The original rule is the saved forecast's planned contribution clipped to observed capacity. Both use the same earnings, expenses, premium, opening reserve, and savings cap. The adaptive rule can shift more cash into premiums earlier, reducing cash available for other goals. The comparison is separate from the existing monsoon adjustment, which is a targeted suggestion for one scenario. The CSV includes month-level capacity and contributions, and scenario-level gaps and opening reserve, so results can be checked independently.
+
+## Reproducible benchmark
+
+Sample Sharma household, ₹1,200 monthly premium and ₹2,400 opening reserve. Fully funded means every deadline is met in that scenario.
+
+| Three-month income loss | Windows funded, original | Windows funded, adaptive | Reserve for all ten, original | Reserve for all ten, adaptive |
+| ----------------------- | -----------------------: | -----------------------: | ----------------------------: | ----------------------------: |
+| 20%                     |                     2/10 |                     9/10 |                        ₹3,600 |                        ₹2,800 |
+| 40%                     |                     0/10 |                     6/10 |                        ₹7,595 |                        ₹7,000 |
+| 60%                     |                     0/10 |                     6/10 |                        ₹7,795 |                        ₹7,200 |
+
+At 40%, the hardest window is March–May and July is the binding deadline. The adaptive rule needs ₹4,600 more than the current reserve. Moving the opening reserve down by one rupee from ₹7,000 breaks at least one modeled deadline. The benchmark uses illustrative income and expense data and assigns no probabilities to shocks.
+
+## Demonstration and validation
+
+Open Premium planner, choose the year-round test and show the March–May result. Select June–August to show why the originally modeled monsoon window gives a different conclusion. Export the trace. The best pitch is a measurable household decision: how much money a family needs up front and why.
+
+A field pilot would need observed earnings and verified premium dates, followed by a comparison of missed premiums, early contribution burden and user comprehension. This prototype measures modeled funding and does not infer legal policy status or lapse probability.

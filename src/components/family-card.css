@@ -1,0 +1,253 @@
+.family-pass {
+  position: relative;
+  justify-self: center;
+  width: min(80%, 490px);
+  border-radius: 24px;
+  container-type: inline-size;
+  text-align: left;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+}
+.perspective,
+.tilt,
+.foil,
+.face {
+  display: block;
+  aspect-ratio: 1.6;
+  width: 100%;
+  transform-style: preserve-3d;
+}
+.perspective {
+  perspective: 1200px;
+  animation: deal 0.92s cubic-bezier(0.22, 0.9, 0.26, 1) both;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(12%, -6%) rotateZ(10deg) rotateY(36deg) scale(0.85);
+  }
+}
+.tilt {
+  transform: rotateX(var(--pitch, 7deg)) rotateY(var(--yaw, -13deg))
+    rotateZ(-6deg);
+  transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.family-pass:hover .tilt {
+  transition-duration: 0.19s;
+}
+.foil {
+  position: relative;
+  border-radius: 4.6cqw;
+  transition: transform 0.82s cubic-bezier(0.2, 0.78, 0.24, 1);
+  box-shadow:
+    0 9px 14px -5px #04142940,
+    0 36px 45px -18px #03102480;
+}
+.foil.turned {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 6cqw 7cqw;
+  border-radius: inherit;
+  background: #081b34 url("/mayur.webp") center/cover;
+  box-shadow:
+    inset 0 1px 2px #ffffffab,
+    inset 1px 0 1px #fffb,
+    inset 0 -1px 1px #ffffff66,
+    0 1px #203450,
+    0 2px #08172c,
+    0 3px #041429;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: hidden;
+  transform: translateZ(1px);
+  overflow: hidden;
+}
+.face:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 48% 80% at var(--glint, 12%) var(--light, 0%),
+      #ebfcff29,
+      transparent
+    ),
+    linear-gradient(
+        116deg,
+        transparent 33%,
+        #c7faff0e 43%,
+        #ffe3b319 48%,
+        #cdf1ff0d 53%,
+        transparent 58%
+      )
+      var(--glint, 35%) center / 310% 100%;
+  mix-blend-mode: screen;
+  animation: glide 1.35s 0.25s ease-in-out;
+}
+@keyframes glide {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 0%;
+  }
+}
+.front .brand {
+  font-size: 7.2cqw;
+  padding: 1cqw 0 0;
+  gap: 1.5cqw;
+}
+.front .brand img {
+  width: 7.5cqw;
+  margin-top: -1.4cqw;
+  filter: brightness(0) invert(1);
+}
+.engraved {
+  font-size: 2.7cqw;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f7d699;
+}
+.family-name {
+  max-width: 69%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #fffbeb;
+  text-shadow: 0 1px 2px #000;
+  font-size: 3.2cqw;
+  letter-spacing: 0.15em;
+}
+.insurance-value {
+  display: grid;
+  gap: 1cqw;
+}
+.insurance-value strong {
+  font-size: 10.6cqw;
+  line-height: 1.12;
+  letter-spacing: -0.023em;
+  font-weight: 540;
+  overflow: hidden;
+}
+.insurance-value .long {
+  font-size: 8.3cqw;
+}
+.insurance-value strong span {
+  display: inline-block;
+  animation: roll 0.55s cubic-bezier(0.25, 0.8, 0.22, 1) both;
+}
+@keyframes roll {
+  from {
+    transform: translateY(105%);
+  }
+}
+.reverse {
+  transform: rotateY(180deg) translateZ(1px);
+  background-image:
+    linear-gradient(100deg, #081d36f2, #071a2eef), url("/mayur.webp");
+}
+.reverse .engraved {
+  margin-bottom: 2cqw;
+}
+.pass-line {
+  font-size: 3.55cqw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  letter-spacing: -0.02em;
+  border-top: 1px solid #ffffff26;
+  padding-top: 2.3cqw;
+  color: #cbd9e6;
+}
+.pass-line b {
+  color: white;
+  font-size: 3.9cqw;
+}
+.flip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  position: absolute;
+  top: calc(100% + 23px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 13px;
+  border-radius: 50px;
+  border: 1px solid #fff9;
+  background: #ffffffa6;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 9px #0f263312;
+  transition: background 0.25s;
+}
+.family-pass:hover .flip {
+  background: white;
+}
+@media (max-width: 1040px) {
+  .family-pass {
+    width: 85%;
+  }
+  .flip {
+    top: calc(100% + 13px);
+  }
+}
+@media (max-width: 740px) {
+  .family-pass {
+    width: min(84%, 370px);
+    margin: 4px 0 58px;
+  }
+  .tilt {
+    transform: rotateX(var(--pitch, 5deg)) rotateY(var(--yaw, -9deg))
+      rotateZ(-5deg);
+  }
+  .flip {
+    font-size: 12px;
+    top: calc(100% + 15px);
+  }
+}
+
+.show-details .tilt {
+  transform: rotateX(0) rotateY(0) rotateZ(0);
+}
+.show-details:hover .tilt {
+  transition-duration: 0.55s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .front:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-radial-gradient(
+        ellipse 58% 108% at 91% 46%,
+        #bad5ff45 0,
+        transparent 1px 3px
+      ),
+      linear-gradient(
+          110deg,
+          transparent 36%,
+          #ffbb66 44%,
+          #adffcb 48%,
+          #7ac8ff 51%,
+          #cc9eff 54%,
+          transparent 61%
+        )
+        var(--glint, 0%) center/250% 100%;
+    mix-blend-mode: color-dodge;
+    opacity: 0;
+    transition: opacity 0.32s;
+  }
+  .family-pass:hover .front:before {
+    opacity: 0.31;
+  }
+}

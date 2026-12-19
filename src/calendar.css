@@ -1,0 +1,650 @@
+header nav {
+  gap: clamp(15px, 2.15vw, 32px);
+}
+.mobile-bottom button {
+  width: 20%;
+}
+.year-strip,
+.funding-spark {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  width: min(100%, 465px);
+  margin: -8px 0 22px;
+}
+.year-strip button,
+.funding-spark span {
+  font-size: 12px;
+  font-weight: 540;
+  color: #405367;
+  min-width: 0;
+  text-align: center;
+}
+.year-strip button {
+  padding: 5px 0;
+}
+.year-strip button span,
+.funding-spark span:before {
+  display: block;
+  content: "";
+  background: #17826d;
+  height: 6px;
+  border-radius: 4px;
+  margin: 0 auto 6px;
+  transition: transform 0.2s;
+}
+.year-strip button.missing span,
+.funding-spark .missing:before {
+  background: #c35a18;
+}
+.year-strip button:hover span,
+.year-strip button:focus-visible span {
+  transform: scaleY(1.7);
+}
+.funding-spark {
+  margin: 18px 0 0;
+  width: 100%;
+}
+.hero {
+  padding-top: 38px;
+  padding-bottom: 55px;
+}
+.hero .greeting {
+  margin-bottom: 15px;
+}
+.hero .family-pass {
+  margin-top: -25px;
+}
+.hero h1 {
+  font-size: clamp(45px, 5vw, 74px);
+}
+.hero p {
+  margin-bottom: 21px;
+}
+.planner-grid .result-card h2 {
+  margin: 15px 0 0;
+}
+.planner-grid .result-card,
+.planner-grid .scenario {
+  padding: clamp(24px, 2.25vw, 33px);
+}
+.planner-grid .comparison {
+  padding: 16px 0;
+  margin-top: 18px;
+}
+.scenario {
+  background:
+    linear-gradient(100deg, #0b243c 5%, #112c48e8 66%, #112e4cce),
+    url("/mayur.webp") center/cover;
+}
+.result-card .comparison-note {
+  margin-top: 16px;
+}
+.calendar-tools,
+.calendar-tools > div:last-child,
+.month-inspector .section-title > div,
+.month-inspector dl div,
+.years,
+.support-results div,
+.privacy,
+.reminder-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.calendar-tools {
+  margin-bottom: 20px;
+}
+.calendar-tools .eyebrow {
+  margin-bottom: 6px;
+}
+.calendar-tools h2 {
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+.calendar-tools > div:last-child {
+  gap: 22px;
+}
+.calendar-layout {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+  gap: 22px;
+}
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.month-cell {
+  border-radius: 19px;
+  border: 1px solid #dfe5e7;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  padding: 20px;
+  transition: 0.22s;
+  box-shadow: 0 3px 9px #0e263f03;
+}
+.month-cell:hover {
+  border-color: #6ab3a0;
+  transform: translateY(-2px);
+}
+.month-cell[aria-pressed="true"] {
+  border-color: #0f806b;
+  background: #ebf8f3;
+  box-shadow: inset 0 0 0 1px #0f806b;
+}
+.month-cell > span {
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  gap: 6px;
+  justify-content: space-between;
+}
+.month-cell abbr {
+  display: none;
+}
+.month-cell svg {
+  color: #14836f;
+  background: #e4f4ec;
+  border-radius: 50%;
+  height: 21px;
+  width: 21px;
+  padding: 3px;
+  stroke-width: 2.4;
+}
+.month-cell strong {
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+.month-cell small {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+.month-cell > i {
+  display: block;
+  height: 5px;
+  background: #e8eeef;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+.month-cell > i i {
+  background: #16806b;
+  border-radius: 8px;
+  display: block;
+  height: 100%;
+}
+.month-cell.missing svg,
+.month-cell.missing small {
+  color: #a64a0e;
+  background: #fff1df;
+}
+.month-cell.missing {
+  border-color: #e9ab77;
+}
+.month-cell.missing[aria-pressed="true"] {
+  background: #fffbf5;
+  box-shadow: inset 0 0 0 1px #d78736;
+}
+.month-inspector {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  padding: 30px;
+  background: #0e2944;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.month-inspector:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 65%;
+  background:
+    linear-gradient(0deg, #0e2944, transparent 67%),
+    linear-gradient(90deg, #0e2944 6%, #0e2944cc 48%, #0e294439),
+    url("/mayur.webp") right top/cover;
+  z-index: -1;
+}
+.month-inspector h2 {
+  font: 500 37px/1 var(--serif);
+  letter-spacing: -0.02em;
+  padding-top: 6px;
+}
+.month-inspector .section-title > div {
+  gap: 7px;
+}
+.month-inspector .section-title button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #fffa;
+  background: #0b2349ab;
+  display: grid;
+  place-content: center;
+}
+.month-inspector .section-title button:hover {
+  background: white;
+  color: #112b44;
+}
+.target {
+  margin: 28px 0 10px;
+}
+.target span {
+  font-size: 14px;
+  color: #ffda9f;
+  font-weight: 550;
+}
+.target strong {
+  display: block;
+  font-size: clamp(32px, 3.5vw, 50px);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+}
+.target p {
+  font-size: 14px;
+  min-height: 44px;
+  margin-top: 7px;
+  color: #dae6f4;
+  text-wrap: balance;
+}
+.month-inspector dl {
+  margin: auto 0 22px;
+}
+.month-inspector dl div {
+  border-top: 1px solid #ffffff26;
+  padding: 11px 0;
+  font-size: 14px;
+  color: #d3e2eb;
+}
+.month-inspector dl div:last-child {
+  font-size: 16px;
+  color: white;
+}
+.month-inspector dd {
+  margin: 0;
+  color: #fff;
+  font-weight: 600;
+}
+.month-inspector .text-link {
+  align-self: flex-start;
+  color: #ffda9f;
+}
+.year-totals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 20px;
+  padding: 23px 0;
+}
+.year-totals div {
+  padding: 0 11%;
+  border-right: 1px solid var(--border);
+  color: var(--text);
+  font-size: 14px;
+}
+.year-totals div:last-child {
+  border: 0;
+}
+.year-totals strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 580;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.reminder-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.reminder-fields label,
+.privacy {
+  font-size: 14px;
+  font-weight: 600;
+}
+.reminder-fields select {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: white;
+  font: inherit;
+  color: inherit;
+  padding: 12px;
+  margin-top: 6px;
+}
+.reminder-info {
+  padding: 16px;
+  background: #e7f6ee;
+  border-radius: 16px;
+  color: #0d624f;
+  margin: 20px auto;
+  font-size: 15px;
+  align-items: start;
+}
+.reminder-info small {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.privacy {
+  justify-content: start;
+  gap: 7px;
+}
+.privacy input {
+  width: 17px;
+  height: 17px;
+}
+.reminder-dialog .privacy + p {
+  font-size: 13px;
+}
+.reminder-dialog .button {
+  width: 100%;
+}
+.card.support {
+  padding: 0;
+  overflow: hidden;
+}
+.support-art {
+  height: 190px;
+  background:
+    linear-gradient(0deg, #fff6e8a8, #f4f8ff30),
+    url("/munnar.webp") center/cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.support-art img {
+  height: 96%;
+  width: auto;
+  max-width: 98%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 10px #6234082b);
+}
+.support-content {
+  padding: 26px 30px;
+}
+.support-content .eyebrow {
+  margin-bottom: 6px;
+}
+.years {
+  margin: 22px 0 2px;
+  font-size: 15px;
+}
+.support .years b {
+  color: var(--teal);
+}
+.support input[type="range"] {
+  accent-color: #17806b;
+}
+.support input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    #17806b var(--amount),
+    #dbe6e3 var(--amount)
+  );
+}
+.support input[type="range"]::-webkit-slider-thumb {
+  background: #17806b;
+  box-shadow:
+    0 0 0 1px #b7d9cb,
+    0 1px 8px #081f2136;
+}
+.support-results {
+  margin-top: 10px;
+}
+.support-results div {
+  font-size: 14px;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+}
+.support-results b {
+  font-size: 17px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.support-results .gap {
+  color: #a74e1a;
+}
+.support-results .positive {
+  color: var(--teal);
+}
+.support-content details {
+  margin-top: 14px;
+}
+.support-note {
+  font-size: 12px;
+  margin-top: 12px;
+}
+.family-grid .checklist {
+  padding: 30px;
+}
+.check-row input {
+  accent-color: #0f7663;
+  flex-shrink: 0;
+}
+@media (max-width: 1140px) {
+  header nav {
+    gap: 17px;
+  }
+  header .sample {
+    display: none;
+  }
+  .calendar-layout {
+    gap: 15px;
+    grid-template-columns: 1.66fr 1fr;
+  }
+  .month-cell {
+    padding: 14px;
+  }
+  .month-inspector {
+    padding: 22px;
+  }
+  .month-cell > span {
+    font-size: 14px;
+  }
+}
+@media (max-width: 970px) {
+  .month-cell > span > span {
+    display: none;
+  }
+  .month-cell abbr {
+    display: inline;
+  }
+  .calendar-layout {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .month-grid {
+    gap: 8px;
+  }
+  .month-cell {
+    padding: 11px;
+  }
+}
+@media (max-width: 860px) {
+  header .sample {
+    display: block;
+  }
+  .calendar-layout {
+    grid-template-columns: 1fr;
+  }
+  .month-cell {
+    padding: 15px;
+  }
+  .month-cell > span > span {
+    display: inline;
+  }
+  .month-cell abbr {
+    display: none;
+  }
+  .month-cell strong {
+    margin-top: 14px;
+  }
+  .calendar-tools {
+    flex-wrap: wrap;
+  }
+  .month-inspector:before {
+    background-size: cover;
+    background-position: 50% 31%;
+  }
+  .year-totals div {
+    padding: 0 8%;
+  }
+  .hero .family-pass {
+    margin-top: 0;
+  }
+}
+@media (max-width: 740px) {
+  .hero {
+    padding: 23px 0 15px;
+  }
+  .hero .family-pass {
+    margin-top: 7px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 11vw, 59px);
+  }
+  .hero .greeting {
+    margin-bottom: 10px;
+  }
+  .hero p {
+    margin-bottom: 18px;
+  }
+  .year-strip {
+    display: none;
+  }
+  .calendar-tools .eyebrow {
+    font-size: 10px;
+  }
+  .calendar-tools h2 {
+    font-size: 21px;
+  }
+  .calendar-tools {
+    margin-top: -8px;
+    gap: 14px;
+  }
+  .calendar-tools .button {
+    font-size: 14px;
+    min-height: 41px;
+  }
+  .month-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .month-cell {
+    padding: 10px 7px;
+    border-radius: 12px;
+  }
+  .month-cell > span > span,
+  .month-cell small {
+    display: none;
+  }
+  .month-cell > span {
+    font-size: 12px;
+  }
+  .month-cell abbr {
+    display: inline;
+  }
+  .month-cell strong {
+    margin-top: 6px;
+    font-size: clamp(13px, 3.6vw, 19px);
+  }
+  .month-cell svg {
+    width: 15px;
+    height: 15px;
+    padding: 1px;
+  }
+  .month-cell > i {
+    margin-top: 6px;
+    height: 4px;
+  }
+  .year-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 15px;
+  }
+  .year-totals div {
+    font-size: 12px;
+  }
+  .year-totals strong {
+    font-size: 18px;
+  }
+  .support-content,
+  .family-grid .checklist {
+    padding: 21px;
+  }
+  .funding-spark {
+    gap: 3px;
+  }
+  .funding-spark span {
+    font-size: 10px;
+  }
+  .planner-grid .result-card,
+  .planner-grid .scenario {
+    padding: 19px;
+  }
+  .mobile-bottom button {
+    font-size: 11px;
+  }
+}
+@media (max-width: 740px) {
+  main:has(.calendar-layout) .page-heading {
+    margin: 18px 0 22px;
+  }
+  main:has(.calendar-layout) .page-heading .button {
+    display: none;
+  }
+  main:has(.calendar-layout) .page-heading .eyebrow {
+    margin-bottom: 6px;
+  }
+  main:has(.calendar-layout) .calendar-tools {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .calendar-tools > div:last-child {
+    gap: 10px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .calendar-tools .button {
+    font-size: 13px;
+    padding: 0 13px;
+  }
+  .calendar-tools .text-link {
+    font-size: 13px;
+  }
+  .target {
+    margin: 15px 0 8px;
+  }
+  .target p {
+    max-width: 84%;
+    min-height: 0;
+  }
+  .month-inspector {
+    padding: 19px;
+  }
+  .month-inspector h2 {
+    font-size: 31px;
+  }
+  .month-inspector dl div {
+    padding: 8px 0;
+  }
+  .month-inspector:before {
+    opacity: 0.7;
+  }
+  .month-inspector .section-title button {
+    background: #0a223bd9;
+  }
+}

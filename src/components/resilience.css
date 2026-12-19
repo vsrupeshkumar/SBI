@@ -1,0 +1,232 @@
+.resilience {
+  margin-top: 24px;
+  scroll-margin-top: 20px;
+}
+.resilience .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+}
+.resilience > p {
+  margin-top: 10px;
+}
+.resilience-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  font-weight: 650;
+}
+.resilience-controls select {
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 11px;
+}
+.resilience-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.resilience-metrics > div {
+  display: grid;
+  gap: 5px;
+  border-radius: 14px;
+  background: #f0f6f4;
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.resilience-metrics strong {
+  font-size: clamp(24px, 3vw, 37px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.resilience-metrics small {
+  color: var(--text);
+}
+.resilience-windows {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 20px;
+}
+.resilience-windows button {
+  display: grid;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 4px;
+  font-size: 14px;
+}
+.resilience-windows small {
+  font-weight: 450;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.resilience-windows button[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: #e7f5ee;
+}
+.resilience-detail {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.resilience-detail h3 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+@media (max-width: 650px) {
+  .resilience-metrics {
+    grid-template-columns: 1fr;
+  }
+  .resilience-windows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.reserve-schedule {
+  padding: 16px;
+  border: 1px solid #b6d9cc;
+  border-radius: 14px;
+  background: #f1f8f5;
+}
+.reserve-schedule summary {
+  color: #135e4b;
+}
+.schedule-body {
+  margin-top: 18px;
+}
+.schedule-body .section-title {
+  flex-wrap: wrap;
+}
+.schedule-body h3 {
+  font-size: 20px;
+}
+.schedule-table {
+  margin-top: 16px;
+  padding: 0 8px;
+  background: white;
+  border-radius: 10px;
+}
+.schedule-table table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.schedule-table th,
+.schedule-table td {
+  white-space: normal;
+  padding: 10px 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+.schedule-table th:first-child {
+  text-align: left;
+}
+.schedule-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.schedule-body .schedule-note {
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .reserve-schedule {
+    padding: 10px;
+  }
+  .schedule-table th,
+  .schedule-table td {
+    font-size: 12px;
+    padding: 8px 3px;
+  }
+}
+.reserve-options {
+  border: 0;
+  padding: 0;
+  margin: 20px 0 16px;
+  min-inline-size: 0;
+}
+.reserve-options legend {
+  font-weight: 650;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+.reserve-presets,
+.reserve-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.reserve-presets label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.reserve-presets label:has(input:checked) {
+  border-color: var(--teal);
+  background: #e7f5ee;
+}
+.reserve-presets input {
+  accent-color: var(--teal);
+}
+.reserve-presets small {
+  display: block;
+  font-weight: 450;
+  color: var(--text);
+}
+.reserve-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+}
+.reserve-limit > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+.reserve-limit input {
+  width: 9ch;
+  border: 0;
+  background: transparent;
+  padding: 5px 4px;
+  font: inherit;
+}
+.reserve-figures > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border-top: 2px solid #92cab4;
+  background: white;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.reserve-figures strong {
+  font-size: clamp(17px, 2.4vw, 25px);
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  .reserve-presets {
+    grid-template-columns: 1fr;
+  }
+  .reserve-figures {
+    font-size: 12px;
+  }
+  .reserve-figures > div {
+    padding: 6px;
+  }
+}

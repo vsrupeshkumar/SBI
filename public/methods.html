@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Saath | Keeping life premiums funded between paydays</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #eef2ef;
+        color: #132c42;
+        font:
+          16px/1.48 "DM Sans",
+          Arial,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 860px;
+        margin: 24px auto;
+      }
+      nav,
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      nav {
+        margin: 0 auto 18px;
+        padding: 0 18px;
+      }
+      nav a,
+      button {
+        font:
+          600 14px/1.3 Arial,
+          sans-serif;
+        color: #165949;
+        cursor: pointer;
+      }
+      button {
+        border: 1px solid #bbb;
+        border-radius: 24px;
+        padding: 10px 18px;
+        background: white;
+      }
+      article {
+        background: white;
+        padding: 42px 50px 32px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 14px #10294108;
+        border-radius: 16px;
+      }
+      header {
+        border-bottom: 1px solid #c5d1d4;
+        padding-bottom: 15px;
+        margin-bottom: 26px;
+      }
+      header b {
+        font:
+          700 28px Georgia,
+          serif;
+        letter-spacing: -1px;
+      }
+      header b:before {
+        content: "";
+        display: inline-block;
+        background: #e78233;
+        border-radius: 0 90% 0 90%;
+        width: 12px;
+        height: 19px;
+        margin-right: 9px;
+        transform: rotate(18deg);
+      }
+      header span,
+      small {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: #086659;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          500 40px/1.06 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+      }
+      h1 em,
+      h2 em {
+        color: #116854;
+      }
+      h3 {
+        font-size: 18px;
+        letter-spacing: -0.025em;
+        margin-top: 21px;
+      }
+      p {
+        color: #415362;
+        margin-top: 7px;
+      }
+      p.lead {
+        font-size: 18px;
+        margin: 14px 0;
+      }
+      b,
+      strong {
+        color: #122f45;
+      }
+      a {
+        color: #03675a;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+      a:hover {
+        color: #97420a;
+      }
+      aside {
+        background: #edf6f1;
+        border-radius: 10px;
+        padding: 17px 20px;
+        margin-top: 20px;
+        color: #164c42;
+      }
+      aside b {
+        color: inherit;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding: 22px;
+        margin: 22px 0;
+        background: #102e48;
+        border-radius: 11px;
+        color: #dae7f1;
+        font-size: 13px;
+      }
+      .hero strong {
+        display: block;
+        font:
+          500 31px/1.25 Georgia,
+          serif;
+        color: #ffcf91;
+        letter-spacing: -0.03em;
+        margin-bottom: 4px;
+      }
+      footer {
+        font-size: 12px;
+        color: #536577;
+        border-top: 1px solid #dae2e4;
+        padding-top: 15px;
+        margin-top: 24px;
+      }
+      table {
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.4;
+        width: 100%;
+        border-collapse: collapse;
+        margin: 17px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        text-align: right;
+        padding: 10px 6px;
+        border-bottom: 1px solid #dde4e3;
+        vertical-align: top;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      th {
+        font-weight: 650;
+        background: #eff4f3;
+      }
+      tr:last-child td {
+        font-weight: 650;
+        color: #0f6756;
+      }
+      code {
+        font-family: monospace;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .math {
+        padding-left: 16px;
+        border-left: 3px solid #d88136;
+        margin-top: 14px;
+      }
+      @media screen and (max-width: 660px) {
+        article {
+          padding: 22px 18px;
+        }
+        h1,
+        h2 {
+          font-size: 31px;
+        }
+        h3 {
+          font-size: 17px;
+        }
+        header span {
+          text-align: right;
+        }
+        p.lead {
+          font-size: 16px;
+        }
+        body {
+          font-size: 15px;
+        }
+        .hero {
+          padding: 16px;
+          gap: 10px;
+          font-size: 12px;
+        }
+        .hero strong {
+          font-size: 21px;
+        }
+        table {
+          font-size: 12px;
+        }
+        td,
+        th {
+          padding: 8px 3px;
+        }
+        footer {
+          font-size: 11px;
+        }
+      }
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      @media print {
+        body {
+          background: white;
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+          font-size: 10.6pt;
+          line-height: 1.43;
+        }
+        nav {
+          display: none;
+        }
+        main {
+          margin: 0;
+          max-width: none;
+        }
+        article {
+          border-radius: 0;
+          box-shadow: none;
+          position: relative;
+          margin: 0;
+          break-after: page;
+          display: flex;
+          flex-direction: column;
+          min-height: 296mm;
+          padding: 14mm 16mm 12mm;
+        }
+        article:last-child {
+          break-after: auto;
+        }
+        h1,
+        h2 {
+          font-size: 30pt;
+        }
+        h3 {
+          font-size: 13pt;
+        }
+        p.lead {
+          font-size: 12pt;
+        }
+        footer {
+          margin-top: auto;
+        }
+        article > *:nth-last-child(2) {
+          margin-bottom: 16px;
+        }
+        article:first-of-type table,
+        article:last-of-type table {
+          margin: 11px 0;
+        }
+        article:first-of-type .hero {
+          margin: 14px 0;
+          padding: 18px 22px;
+        }
+        td,
+        th {
+          padding: 8px 6px;
+        }
+        aside {
+          padding: 13px 16px;
+          margin-top: 14px;
+        }
+        article:first-of-type h3,
+        article:last-of-type h3 {
+          margin-top: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="/#payday">← Open Payday check</a
+        ><button onclick="window.print()">Print or save PDF</button>
+      </nav>
+      <article>
+        <header>
+          <b>Saath</b><span>Product thesis &nbsp; / &nbsp; 01</span>
+        </header>
+        <h1>
+          When the premium is due on the 10th
+          <em>and pay arrives on the 12th</em>
+        </h1>
+        <p class="lead">
+          Saath helps a household with irregular income work out how much to set
+          aside earlier to meet a fixed monthly life insurance premium.
+        </p>
+        <div class="hero">
+          <div><strong>₹595</strong>First gap on 10 March</div>
+          <div><strong>₹1,200</strong>Savings moved earlier</div>
+          <div><strong>4 → 32 days</strong>Pay delay tolerated</div>
+        </div>
+        <small
+          >Worked example &nbsp; / &nbsp; Sharma household, Pune, 2027</small
+        >
+        <h3>What the monthly forecast missed</h3>
+        <p>
+          The family starts with ₹2,400 for premiums and owes ₹1,200 each month.
+          Pay is expected on the 5th and can be seven days late. For this check,
+          funds must clear before the 10th. By 10 March, the first three
+          premiums total ₹3,600. Only ₹403 from January and ₹202 from February
+          have cleared in the latest-pay scenario. The family has ₹3,005.
+        </p>
+        <h3>What changes in the family’s budget</h3>
+        <p>
+          Save ₹800 in January and ₹400 in February. The extra ₹397 and ₹198
+          close the March gap. To cover the later deadlines, add ₹74 in April
+          and ₹531 in May. Reduce September by ₹612 and October by ₹588. Each
+          adjustment stays within 20% of that month’s income after expenses.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th>Current plan</th>
+              <th>Revised plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Annual set-asides</td>
+              <td>₹14,400</td>
+              <td>₹14,400</td>
+            </tr>
+
+            <tr>
+              <td>Extra opening cash needed at 7 days</td>
+              <td>₹1,200</td>
+              <td>₹0</td>
+            </tr>
+            <tr>
+              <td>Maximum delay with existing reserve</td>
+              <td>4 days</td>
+              <td>32 days</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          This leaves less cash for other goals early in the year. At 33 days of
+          delay, February’s pay arrives on 10 March, too late for that debit.
+          Even the best schedule then needs ₹400 more at the start.
+        </p>
+        <aside>
+          <b>Proposed first market</b><br />An opt-in renewal service for
+          commission earners and contractors with one main monthly payout who
+          can vary their savings as pay dates change.
+        </aside>
+        <footer>
+          <span>Independent concept for SBI Life IdeationX</span
+          ><span>Illustrative inputs · 1 / 4</span>
+        </footer>
+      </article>
+      <article>
+        <header>
+          <b>Saath</b><span>Academic comparison &nbsp; / &nbsp; 02</span>
+        </header>
+        <h2>What the research can tell a family</h2>
+        <p class="lead">
+          The closest published work asks which renewals may be missed, whom an
+          insurer should contact and how households can stay liquid. These are
+          research peers. Participation in IdeationX is unverified.
+        </p>
+        <h3>01 &nbsp; Predicting late renewals in India</h3>
+        <p>
+          <a
+            href="https://link.springer.com/chapter/10.1007/978-981-33-6656-5_6"
+            >Thawakar and Srivastava (2021)</a
+          >
+          compare machine learning classifiers and deep neural networks to
+          estimate the propensity to pay renewal premiums late. The scores guide
+          how much outreach to give each customer. The publisher abstract
+          reports that the neural model performed best. The full architecture
+          and test metrics were unavailable.
+        </p>
+        <p>
+          <b>Implication for Saath</b> &nbsp; A service team could offer the
+          check after a customer flags a timing issue. Saath needs no insurer
+          training set or personal risk score.
+        </p>
+        <h3>02 &nbsp; Measuring the value of an intervention</h3>
+        <p>
+          <a href="https://arxiv.org/pdf/1906.05087"
+            >Loisel, Piette and Tsai, sections 2–5</a
+          >
+          compare XGBoost, support vector machines, CART and logistic regression
+          using data from a Taiwanese insurer. The source portfolio contained
+          629,331 policies. They evaluate out-of-sample accuracy and retention
+          gain and also test regression followed by optimization.
+        </p>
+        <p>
+          <b>Implication</b> &nbsp; Measure the cost of the remedy. The planner
+          shows both additional starting cash and the amount moved earlier. A
+          forecast alone cannot capture the household’s burden.
+        </p>
+        <h3>03 &nbsp; Treating time and competing outcomes carefully</h3>
+        <p>
+          <a href="https://arxiv.org/pdf/2307.06651"
+            >Valla, Milhaud and Olympio, sections 2 and 4</a
+          >
+          use a French life portfolio, cause-specific Cox regression, random
+          survival forests and gradient-boosted survival models. They separate
+          death from lapse when estimating customer lifetime value.
+          <a href="https://www.mdpi.com/2813-2203/3/3/18">Valla (2024)</a>
+          compares longitudinal survival trees and mixed-effect forests with
+          repeated subject-level train/test splits.
+        </p>
+        <p>
+          <b>Implication</b> &nbsp; Keep events distinct. A forecast funding
+          gap, a late debit and a policy lapse are three different outcomes.
+          Saath only models the first.
+        </p>
+        <h3>04 &nbsp; Optimizing household liquidity</h3>
+        <p>
+          <a href="https://sit.stat.gov.pl/SiT/2014/2/4A1_Feldman_s243_268.pdf"
+            >Feldman, Pietrzyk and Rokita (2014), pp. 259–263</a
+          >
+          generate ways to match investment programmes to household goals,
+          select an efficient mix and fit cash flows over time. Their objectives
+          include liquidity, volatility and cost.
+        </p>
+        <p>
+          <b>Implication</b> &nbsp; Narrow the problem to a fixed annual savings
+          total, date constraints and integer rupees. That makes the trade-off
+          explainable and permits an exact solution under explicit assumptions.
+        </p>
+        <footer>
+          <span>Linked papers and publisher abstracts</span
+          ><span>Research peers · 2 / 4</span>
+        </footer>
+      </article>
+      <article>
+        <header>
+          <b>Saath</b><span>Design and evidence &nbsp; / &nbsp; 03</span>
+        </header>
+        <h2>Which ideas transfer from <em>crypto?</em></h2>
+        <p class="lead">
+          Two protocols offer useful ways to describe an obligation, the
+          evidence behind it and the moment when a balance becomes insufficient.
+        </p>
+        <h3>Superfluid &nbsp; / &nbsp; How long can an obligation continue?</h3>
+        <p>
+          <a
+            href="https://docs.superfluid.org/docs/protocol/money-streaming/overview"
+            >Money streaming</a
+          >
+          represents transfers as a per-second token flow. The
+          <a
+            href="https://docs.superfluid.org/docs/protocol/advanced-topics/solvency/liquidations-and-toga"
+            >solvency rules</a
+          >
+          distinguish a positive balance, a critical state and an exhausted
+          buffer. Stream closure and liquidation are protocol operations.
+        </p>
+        <p>
+          <b>Saath’s adaptation</b> &nbsp; A premium is a discrete monthly
+          debit. Find the last savings deposit required for each deadline and
+          count the spare days. The smallest slack is the whole plan’s delay
+          limit. Households see both the original and revised limits.
+        </p>
+        <h3>Etherisc &nbsp; / &nbsp; What exactly triggered the result?</h3>
+        <p>
+          In the
+          <a href="https://docs.etherisc.com/gif/roles"
+            >Generic Insurance Framework</a
+          >, an oracle can relay an external event such as a flight delay to a
+          product contract. The product applies its terms to the event.
+        </p>
+        <p>
+          <b>Saath’s adaptation</b> &nbsp; Make the rule inspectable. A deposit
+          counts only if its latest arrival precedes the premium date. The
+          export records the dates, capacities, savings, cumulative premiums and
+          margins. All dates are user assumptions. Saath has no oracle,
+          blockchain, token, payments or automated claims.
+        </p>
+        <h3>Does timing matter outside a model?</h3>
+        <p>
+          <a href="https://www.aeaweb.org/articles?id=10.1257/aer.20171526"
+            >Casaburi and Willis (2018)</a
+          >
+          randomly tested premium timing in Kenyan contract farming. Crop
+          insurance take-up was 72% with payment at harvest and 5% with upfront
+          payment. The intervention changed the contract. Saath keeps the
+          insurer’s date fixed and changes when the household saves.
+        </p>
+        <p>
+          <a href="https://www.aeaweb.org/articles?id=10.1257/app.5.1.104"
+            >Cole and co-authors (2013)</a
+          >
+          used randomized rainfall insurance experiments in rural India. They
+          report evidence that liquidity, trust and salience affect demand. Both
+          studies examine purchase decisions. Neither estimates how Saath would
+          affect life policy renewals.
+        </p>
+        <aside>
+          <b>Proposed validation</b><br />Run a consented, 90-day randomized
+          pilot of standard reminders versus reminders plus Payday check.
+          Stratify by prior lateness. Predefine the primary outcome as the share
+          of households with any verified missed due date. Track extra cash,
+          distress borrowing, confusion, opt-outs and service time. Size the
+          trial from baseline data and follow policy status separately over a
+          longer period.
+        </aside>
+        <footer>
+          <span>Public protocol documentation and field experiments</span
+          ><span>Transfer limits · 3 / 4</span>
+        </footer>
+      </article>
+      <article>
+        <header>
+          <b>Saath</b><span>Technical note &nbsp; / &nbsp; 04</span>
+        </header>
+        <h2>How much has to move?</h2>
+        <p class="lead">
+          First minimize the extra opening cash. Among those schedules, minimize
+          how many rupees the family must set aside earlier.
+        </p>
+        <h3>One worst case covers every allowed delay</h3>
+        <p>
+          Earlier savings can only help. Testing every payday at its latest
+          allowed date covers any mix of shorter delays.
+          <a href="https://doi.org/10.1287/opre.1030.0065"
+            >Bertsimas and Sim (2004)</a
+          >
+          study budgets of uncertainty. Saath uses a simpler bound on each
+          arrival, with no probability model.
+        </p>
+        <p>
+          At deadline t, let k be the number of cleared deposits, P the premium,
+          R the reserve and T total planned savings. Let C(k) and B(k) be total
+          capacity and original savings through deposit k. Capacity is 20% of
+          positive income after expenses, rounded down. Define [x]₊ as the
+          greater of zero and x.
+        </p>
+        <div class="math">
+          <p><b>Extra reserve A</b> = max over t of [tP − R − min(T, C(k))]₊</p>
+          <p><b>Rupees moved M</b> = max over t of [tP − R − A − B(k)]₊</p>
+        </div>
+        <p>
+          No schedule can make more than min(T, C(k)) available, and saving as
+          early as possible achieves that bound. At a deadline requiring M more
+          than the original plan, any solution must have moved at least M. Saath
+          builds up that difference as late as capacity allows and releases it
+          as early as later deadlines allow. It preserves T using forward and
+          backward passes over the deposits, in linear time after sorting.
+        </p>
+        <h3>Reproducible simulation &nbsp; / &nbsp; 2027 sample</h3>
+        <p>
+          Cross all 31 usual paydays, 31 due days and 61 delays from zero to 60
+          days. Short months use the last calendar day, so some date settings
+          coincide. We test each setting with the same income and savings caps.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Delay</th>
+              <th>Settings</th>
+              <th>Original works</th>
+              <th>Reschedule only</th>
+              <th>Need cash</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0 days</td>
+              <td>961</td>
+              <td>464</td>
+              <td>497</td>
+              <td>0</td>
+            </tr>
+            <tr>
+              <td>7 days</td>
+              <td>961</td>
+              <td>275</td>
+              <td>637</td>
+              <td>49</td>
+            </tr>
+            <tr>
+              <td>0–60 days</td>
+              <td>58,621</td>
+              <td>4,930</td>
+              <td>22,163</td>
+              <td>31,528</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          In the 22,163 cases repairable without extra cash, Saath shifted
+          ₹1,200 on average. Saving at full capacity until reaching the same
+          annual total shifted ₹5,388. Both met every deadline in that subset.
+          Run <code>npm run benchmark</code> to reproduce the results.
+        </p>
+        <aside>
+          <b>Limits</b> &nbsp; These settings represent one fictional household.
+          They have no assigned probabilities. We assume one monthly payout and
+          a separate premium reserve. Expense shortfalls and grace periods are
+          excluded. Effects on actual lapses remain unknown.
+        </aside>
+        <footer>
+          <span>Saath · Independent planning prototype</span
+          ><span>Methods and limits · 4 / 4</span>
+        </footer>
+      </article>
+    </main>
+  </body>
+</html>
