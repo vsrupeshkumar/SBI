@@ -2,6 +2,16 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## Ask about your plan
+
+On **Overview**, choose a question in **Ask about your plan**. Switch the panel between English and Hindi, choose a continuous income reduction period and adjust its percentage. The cash-flow chart shares those controls. This guided calculator runs in your browser without an external AI service.
+
+- The first answer identifies the earliest missed premium and the total annual shortfall on the original schedule.
+- The second finds the largest whole percentage drop that keeps all premiums funded. It searches a fixed schedule, so lower income can only reduce available deposits. A baseline shortfall and a fully funded 100% drop are handled separately.
+- The third keeps the original deposits and adds unused capacity as late as each deadline permits. Capacity is 20% of positive income after expenses, rounded down. Any remaining amount must come from outside that budget. This is a hypothetical January–December forecast, including months that may have passed. It does not verify policy status, cover shortfalls in living expenses or change tracker entries.
+
+Expand the monthly calculation to download a CSV with the proposed additions. Keep it private. The calendar button opens the original stressed schedule at the earliest shortfall. No proposed additions are applied.
+
 ## Compare two savings plans
 
 From Overview or Premium planner, open **Compare two savings plans** (`/#compare`). A uses the household's planned deposits. B moves the latest deposits into earlier months, using the chosen fraction of spare capacity in each month. Both start with the same reserve and annual deposit target. Actual savings can differ after a shock. The comparison uses the January–December forecast and leaves tracker records and household settings alone.

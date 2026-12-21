@@ -263,9 +263,21 @@ function Stress({
         type="range"
         min="0"
         max="100"
-        step="5"
+        step="1"
         aria-label="Preview income reduction"
         id="dip"
+        onKeyDown={(event) => {
+          // Preserve five-point keyboard adjustments while accepting precise shared values.
+          const direction = ["ArrowUp", "ArrowRight"].includes(event.key)
+            ? 1
+            : ["ArrowDown", "ArrowLeft"].includes(event.key)
+              ? -1
+              : 0;
+          if (direction) {
+            event.preventDefault();
+            setN(Math.max(0, Math.min(100, n + direction * 5)));
+          }
+        }}
         value={n}
         onChange={(e) => setN(Number(e.target.value))}
         style={{ "--amount": n + "%" } as React.CSSProperties}

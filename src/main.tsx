@@ -1,3 +1,4 @@
+import { Answers } from "./components/Answers";
 import { Comparison, CompareLink } from "./components/Comparison";
 import { todayParts, project } from "./tracker";
 import { Tracker, TrackLink, useBook } from "./components/Tracker";
@@ -374,6 +375,17 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             }
             tracker={
               <>
+                <Answers
+                  profile={profile}
+                  drop={previewDip}
+                  set={setPreviewDip}
+                  open={(i) => {
+                    setShock(previewDip);
+                    selectMonth(i);
+                    go("calendar");
+                  }}
+                  edit={() => setEdit(true)}
+                />
                 <CompareLink />
                 <TrackLink profile={profile} book={book} />
               </>
@@ -472,7 +484,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
                   type="range"
                   min="0"
                   max="100"
-                  step="5"
+                  step="1"
                   value={shock}
                   onChange={(e) => {
                     setShock(+e.target.value);
