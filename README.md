@@ -2,6 +2,10 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## Review a save
+
+Open **Plan history** near the bottom of the household planner to watch a field, leave a private note or undo selected changes. A preview shows how the change affects the annual plan. [Review rules, developer rollback and project concepts](docs/REVISIONS.md) cover the details. The server stores revision history and notes in plaintext. Use sample data.
+
 ## Run
 
 Node 24.22 or later is required for built-in SQLite. Install with `npm ci`, then `npm run dev`. The server binds to `0.0.0.0:3000`. For production assets, run `npm run build` then `npm start`. For HTTPS hosting, set `SECURE_COOKIE=1`. Set `PORT` or `DB_PATH` as needed. The optional `CODEX_PREVIEW_HOST` is an exact Vite host allowlist entry.

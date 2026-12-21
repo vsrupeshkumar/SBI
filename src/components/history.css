@@ -1,0 +1,106 @@
+.plan-history {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 16px 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.plan-history summary,
+.plan-history .h-entry,
+.plan-history .h-tools,
+.plan-history form,
+.plan-history .h-field,
+.plan-history label,
+.plan-history button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.plan-history summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 14px 20px;
+  color: var(--teal);
+}
+.plan-history summary span {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text);
+}
+.plan-history fieldset {
+  border: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 0 20px 20px;
+  margin: 0;
+}
+.plan-history p,
+.plan-history small {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 400;
+}
+.plan-history article {
+  border-top: 1px solid var(--border);
+}
+.plan-history .h-entry,
+.plan-history .h-tools,
+.plan-history .h-field {
+  justify-content: space-between;
+}
+.plan-history .h-entry {
+  width: 100%;
+  text-align: left;
+  padding: 14px 0;
+}
+.plan-history button:not(.button) {
+  color: var(--teal);
+  min-height: 36px;
+}
+.plan-history button[aria-pressed="true"] {
+  color: #905318;
+}
+.plan-history .h-panel,
+.plan-history section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  justify-items: start;
+}
+.plan-history .h-field,
+.plan-history form {
+  width: 100%;
+}
+.plan-history .h-field {
+  background: #f6f9f7;
+  padding: 10px;
+  border-radius: 10px;
+}
+.plan-history input[type="checkbox"] {
+  accent-color: var(--teal);
+  width: 18px;
+  height: 18px;
+}
+.plan-history form input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.plan-history section {
+  width: 100%;
+  background: #eaf5ee;
+  padding: 16px;
+  border-radius: 12px;
+}
+.plan-history p button {
+  display: inline-flex !important;
+}
+.plan-history [role="alert"] {
+  color: #a7341d;
+}

@@ -1,3 +1,4 @@
+import { Pool } from "./work.js";
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
 import {
@@ -7,7 +8,7 @@ import {
   checklistLabels,
   type Profile,
 } from "../src/domain.js";
-let running = 0;
+const jobs = new Pool<Buffer>();
 
 export function planPdf(
   profile: Profile,
@@ -29,29 +30,29 @@ export function planPdf(
     period: periodLabel(period),
     example: profile.example,
   });
-  return new Promise((resolveFile, reject) => {
-    if (running >= 3) {
-      reject(new Error("PDF service busy"));
-      return;
-    }
-    running++;
-    const child = execFile(
-      "python3",
-      [resolve("server/plan.py")],
-      {
-        timeout: 10000,
-        maxBuffer: 2 * 1024 * 1024,
-        encoding: "buffer",
-        env: { PATH: process.env.PATH, PYTHONIOENCODING: "utf-8" },
-      },
-      (error, stdout) => {
-        running--;
-        if (error || !stdout.subarray(0, 5).equals(Buffer.from("%PDF-")))
-          reject(error ?? new Error("PDF creation failed"));
-        else resolveFile(stdout);
-      },
-    );
-    child.stdin?.on("error", reject);
-    child.stdin?.end(data);
-  });
+  return jobs
+    .submit(
+      data,
+      () =>
+        new Promise<Buffer>((resolveFile, reject) => {
+          const child = execFile(
+            "python3",
+            [resolve("server/plan.py")],
+            {
+              timeout: 10000,
+              maxBuffer: 2 * 1024 * 1024,
+              encoding: "buffer",
+              env: { PATH: process.env.PATH, PYTHONIOENCODING: "utf-8" },
+            },
+            (error, stdout) => {
+              if (error || !stdout.subarray(0, 5).equals(Buffer.from("%PDF-")))
+                reject(error ?? new Error("PDF creation failed"));
+              else resolveFile(stdout);
+            },
+          );
+          child.stdin?.on("error", reject);
+          child.stdin?.end(data);
+        }),
+    )
+    .then((bytes) => Buffer.from(bytes));
 }

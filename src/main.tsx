@@ -1,3 +1,5 @@
+import { label as fieldLabel } from "./history";
+import { History } from "./components/History";
 import { IncomePeriod, PeriodPicker } from "./components/IncomePeriod";
 import { defaultPeriod, periodLabel, months as monthNames } from "./domain";
 import { Pilot } from "./components/Pilot";
@@ -62,6 +64,7 @@ function currentPage(): Page {
 async function request(path: string, options?: RequestInit) {
   const r = await fetch(path, {
     signal: AbortSignal.timeout(12000),
+    redirect: "error",
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -146,19 +149,31 @@ function HouseholdApp() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setToast(""), 3500);
   };
+  const pending = useRef<{ payload: string; id: string } | null>(null);
   const save = async (p: Profile) => {
     setBusy(true);
     setError("");
     try {
+      const payload = JSON.stringify([p, revision]);
+      if (pending.current?.payload !== payload)
+        pending.current = { payload, id: crypto.randomUUID() };
       const d = await request("/api/household", {
         method: "PUT",
-        body: JSON.stringify({ profile: p, revision }),
+        body: JSON.stringify({
+          profile: p,
+          revision,
+          requestId: pending.current.id,
+        }),
       });
       setProfile(d.profile);
       setRevision(d.revision);
       setPrepared(false);
       setGapOnly(false);
-      notify("Your plan has been saved");
+      notify(
+        d.alerts?.length
+          ? "Watched changes · " + d.alerts.map(fieldLabel).join(", ")
+          : "Your plan has been saved",
+      );
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -832,6 +847,18 @@ function HouseholdApp() {
           </div>
         )}
         {page === "insights" && <Insights />}
+        <History
+          key={revision}
+          revision={revision}
+          request={request}
+          apply={(p, r) => {
+            setProfile(p);
+            setRevision(r);
+            setPrepared(false);
+            setGapOnly(false);
+            notify("Selected fields restored in revision " + r);
+          }}
+        />
         <footer>
           <span className="brand">
             <Brand />

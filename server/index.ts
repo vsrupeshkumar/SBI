@@ -1,3 +1,4 @@
+import { history } from "./history.js";
 import { validPeriod, defaultPeriod } from "../src/domain.js";
 import { planPdf } from "./pdf.js";
 import express from "express";
@@ -58,36 +59,7 @@ app.get("/api/household", (_req, res) => {
     revision: row.revision,
   });
 });
-app.put("/api/household", (req, res) => {
-  const result = profileSchema.safeParse(req.body?.profile);
-  if (
-    !result.success ||
-    !Number.isInteger(req.body?.revision) ||
-    req.body.revision < 0
-  ) {
-    res
-      .status(400)
-      .json({ error: "Check the household fields and try again." });
-    return;
-  }
-  const updated = db
-    .prepare(
-      "UPDATE households SET profile=?,revision=revision+1,updated=? WHERE id=? AND revision=?",
-    )
-    .run(
-      JSON.stringify(result.data),
-      new Date().toISOString(),
-      res.locals.id,
-      req.body.revision,
-    );
-  if (!updated.changes) {
-    res.status(409).json({
-      error: "This plan changed in another tab. Reload before saving.",
-    });
-    return;
-  }
-  res.json({ profile: result.data, revision: req.body.revision + 1 });
-});
+history(app, db);
 app.get("/api/report", async (req, res) => {
   const shock = Number(req.query.shock || 0);
   const readMonth = (key: "start" | "end") => {

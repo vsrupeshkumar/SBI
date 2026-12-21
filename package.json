@@ -8,14 +8,15 @@
     "test:offline": "npm run build:offline && tsx scripts/check-offline.ts",
     "predev": "npm run build:offline",
     "dev": "tsx watch server/index.ts",
-    "build": "tsc --noEmit && vite build && npm run build:offline",
+    "build": "npm run typecheck && vite build && npm run build:offline",
     "start": "NODE_ENV=production tsx server/index.ts",
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/domain.test.ts",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write src server tests scripts docs public/methods.html pitch.html *.json *.ts index.html README.md",
     "format:check": "prettier --check src server tests scripts docs public/methods.html pitch.html *.json *.ts index.html README.md",
-    "benchmark": "tsx scripts/benchmark.ts"
+    "benchmark": "tsx scripts/benchmark.ts",
+    "rollback": "tsx scripts/rollback.ts"
   },
   "keywords": [],
   "author": "",
@@ -40,6 +41,7 @@
     "prettier": "^3.10.3",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
+    "typescript-ast": "npm:typescript@^5.9.3",
     "vite": "^8.4.4"
   },
   "private": true,

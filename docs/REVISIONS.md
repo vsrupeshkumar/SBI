@@ -1,0 +1,55 @@
+# Reviewing changes in Saath
+
+## Try a selective undo
+
+Open `/#overview`. Save a change to the premium and the opening reserve. Edit the reserve again. Open **Plan history** above the footer, expand the first save and choose **Preview undo**. Saath identifies the reserve as overlapping. Deselect it to compare the premium change in isolation. **Confirm undo** writes another revision. You can inspect or reverse that revision too.
+
+1. **Revision history** records changed fields in SQLite in the same transaction as the household. Monthly income and checklist entries have separate identities. Existing installations start tracking with the first save after upgrade. Historical revisions cannot be reconstructed from the original single saved profile.
+2. **Selective undo** requires the current revision and a non-empty set of distinct fields from one recorded save. A later write blocks undo of a field even if it later returned to the same value. A new preview replaces the previous one. The confirmation code expires in five minutes and is consumed in the same transaction as the new revision. A save invalidates pending previews.
+3. **Review and alerts** support up to 32 notes per revision, replies to earlier notes, watched fields, change badges and in-app notifications on ordinary saves. The watch filter applies to the displayed page. Select **Older changes** to continue. The top three fields count changes across all recorded revisions.
+4. **Impact comparison** uses the baseline annual forecast, including the first premium shortfall, funded months and life cover gap. Temporary income stress settings stay out of this comparison. Increased gaps come first. A stable session cohort chooses deadline order or amount order for remaining ties. This changes presentation only. No insurer, payment system or policy is contacted.
+5. **Developer rollback** rehearses changes to committed TypeScript for review outside the running planner.
+
+History and notes live in the server database in plaintext and are scoped by the session cookie. Anyone with the cookie can access the same history. Clearing cookies loses the browser's link to the records. It does not erase them. Use fictional information in this prototype. The standalone HTML calculator operates separately and has no server history.
+
+## Rehearse one developer change
+
+Run from the Git root. Identify the commit that introduced an unwanted change. Use the first command for a whole function. For a statement use the one-based position in the function body **at the selected commit**. For example, if the first statement initializes the price and the second sets a fee, selecting 1 can keep a later independent fee edit.
+
+```sh
+npm run rollback -- --commit e847fc2 --file src/domain.ts --function report
+npm run rollback -- --commit SHA --file src/plan.ts --function cost --statement 1 --out ../candidate.ts
+```
+
+The second command illustrates the arguments for your own file. An omitted output path produces only a JSON report. The output is a complete candidate source file created exclusively at a new path. The tool leaves the checkout, index, commits and dirty files untouched. Compare the candidate to committed HEAD. Test it in an isolated checkout before adopting it. The tool never runs code from the selected revisions.
+
+The tool walks up to 100 later first-parent commits, with a 1 MiB Git output limit per call and an 8 MiB cumulative source budget. Git authors provide attribution only. Use separate commits for each agent turn. The parser identifies top-level named functions and matches direct statements by declaration names, assignment targets, return or unique syntax kind. The selected unit must exist before and after the change. Ambiguous matches, missing functions and parse failures stop the operation.
+
+Later edits to the selection, changed helper functions, recognized indirect consumers and new local TypeScript diagnostics block output. A blocked report exits with status 2. The analysis is conservative and limited to one file. Identifier collisions may over-report dependencies. Aliasing, dynamic side effects, removed statements, imports, other files and runtime behavior can escape detection. It cannot recover uncommitted agent sessions. An unblocked rehearsal still requires review, project typechecking and application tests. The compiler API uses the TypeScript 5.9 alias because the project compiler uses the TypeScript 7 CLI.
+
+## Engineering concepts adapted from the project list
+
+| Source exercise                                                                 | Implementation in SBI                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Split the Bill and Aggregate Transactions                                       | Distribute annual premiums across monthly capacity with whole-rupee remainders and early deficit repair in src/domain.ts.                                                                                 |
+| Rate Limiter                                                                    | Per-session history requests consume a 20-credit bucket refilling once a second and a rolling limit of 40 per minute. Return 429 and Retry-After. The process holds at most 4,096 active limiter records. |
+| Comments & Replies and Comment Moderation                                       | Persist reply references in revision threads. Validate length, control characters, parent existence and common sensitive patterns.                                                                        |
+| URL Shortener Service and Password Reset                                        | Use an opaque, short-lived, owner-bound preview code with single-use consumption. Never put the code in a URL.                                                                                            |
+| Reservation Service Incident and Payment Reconciliation                         | Recheck actual current values and intervening edits inside a write transaction. Abort the full operation on disagreement.                                                                                 |
+| File Deduplication and Image Transform Pipeline                                 | Coalesce identical in-flight PDF inputs by exact serialized content. Limit rendering to three processes and six FIFO waiters. Discard failed jobs and return separate buffers.                            |
+| Feature flag, Personalized Movie Recommendation and Event Recommendation System | Deterministic household cohort, filtering, tie-breaking and ranked recommendations from the current funding deltas.                                                                                       |
+| Loan Lifecycle & Balance Management and Scheduled Banking Ledger                | Credit each eligible benefit once after the payout delay and carry arrears across monthly balances in src/transition.ts.                                                                                  |
+| Return Risk Assessment and Return Approval Engine                               | Compare forecast deltas and enforce ordered, validated eligibility checks before restoring a field.                                                                                                       |
+| Retry-Safe Issue Service and Inventory API                                      | Scope requests by household, enforce revision checks and unique request IDs. An identical latest save retry returns its state. A superseded retry gets a conflict.                                        |
+| Keyword and User Blocking                                                       | Reject sensitive note patterns and temporarily throttle overactive sessions.                                                                                                                              |
+| Persistent Private Watchlists and Actor Follows and Notifications               | Persist watched field membership per owner and emit alerts for changed watched fields.                                                                                                                    |
+| Streaming Stack Trace Processor                                                 | Record sparse ordered deltas, inspect ten revisions per page and resume with an exclusive revision cursor.                                                                                                |
+| Reliable Tool-Calling Agent                                                     | Bound Git history reads, cache exact source parses, check diagnostics and block on detected dependencies.                                                                                                 |
+| Apparel Shopping Cart and Payment Validation                                    | Keep selections separate from saved data, validate field sets and disable empty preview submissions.                                                                                                      |
+| Currency Conversion                                                             | Traverse the local identifier dependency graph to find indirect consumers during rehearsal.                                                                                                               |
+| Payments API and Transactions List                                              | Server-side SQLite writes and detached revision lists with a retained watch filter.                                                                                                                       |
+| Shipping Cost                                                                   | Apply integer limits and cumulative capacity constraints to monthly savings allocations.                                                                                                                  |
+| Sales Reporting                                                                 | Parameterized SQL totals and a bounded top-three field leaderboard.                                                                                                                                       |
+| HTTP Redirect Handling                                                          | Reject redirects on household requests and editable calculator downloads.                                                                                                                                 |
+
+Run `npm test` for the Git fixtures, transaction-failure injection, expiry, admission boundaries, queue isolation and domain calculations. Run `npm run build`, start a disposable server, then run `npm run test:e2e` for the browser flows. The test runner reads TEST_URL and uses /usr/bin/chromium.
