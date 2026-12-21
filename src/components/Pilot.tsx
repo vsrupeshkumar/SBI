@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ArrowLeft, Download } from "lucide-react";
 import { compareJobs, coverBreak, firstJobExample } from "../transition";
 import "./pilot.css";
+import { rupees } from "../format";
 
 type Arm = "summary" | "interactive";
 type RecordRow = {
@@ -14,17 +15,38 @@ type RecordRow = {
 };
 const example = compareJobs(firstJobExample)!;
 const gap = coverBreak(firstJobExample.last, firstJobExample.first)!;
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(iso));
+// Keep the study conditions fixed across arms. Derive the score and feedback from the scenario.
+const ravi = {
+  ...firstJobExample,
+  last: "2027-08-31",
+  first: "2027-09-11",
+  household: "9000",
+  study: "0",
+  savings: "27000",
+};
+const interval = coverBreak(ravi.last, ravi.first)!;
+const runway = compareJobs(ravi)!.between;
+const dayAnswers = ["9 days", "10 days", "11 days", "Unsure"];
+const monthAnswers = ["1 month", "2 months", "3 months", "Unsure"];
 const questions = [
   {
     title: "How many days fall between Ravi’s two workplace covers?",
-    answers: ["9 days", "10 days", "11 days", "Unsure"],
-    key: 1,
+    answers: dayAnswers,
+    key: dayAnswers.indexOf(interval.days + " days"),
   },
   {
     title:
       "If Ravi died on 5 September, how many full months could savings alone fund?",
-    answers: ["1 month", "2 months", "3 months", "Unsure"],
-    key: 2,
+    answers: monthAnswers,
+    key: monthAnswers.indexOf(
+      runway.funded + (runway.funded === 1 ? " month" : " months"),
+    ),
   },
   {
     title: "What should you check to find your own cover dates?",
@@ -76,14 +98,20 @@ function Example({ arm }: { arm: Arm }) {
     <>
       <h1>Asha is switching jobs.</h1>
       <p>
-        She’s 23. Her group life cover of ₹2 lakh ends after 31 May. New cover
-        of ₹3 lakh starts on 15 June. Her family has ₹40,000 in savings and she
-        has no separate life policy.
+        She’s 23. Her group life cover of{" "}
+        {rupees(Number(firstJobExample.current))} ends after{" "}
+        {shortDate(firstJobExample.last)}. New cover of{" "}
+        {rupees(Number(firstJobExample.next))} starts on{" "}
+        {shortDate(firstJobExample.first)}. Her family has{" "}
+        {rupees(Number(firstJobExample.savings))} in savings and she has no
+        separate life policy.
       </p>
       <p>
-        Her family relies on ₹7,000 a month for household costs for two years
-        and ₹3,000 a month for education for one year. Assume any eligible death
-        benefit is paid in full.
+        Her family relies on {rupees(Number(firstJobExample.household))} a month
+        for household costs for {firstJobExample.householdMonths} months and{" "}
+        {rupees(Number(firstJobExample.study))} a month for education for{" "}
+        {firstJobExample.studyMonths} months. Assume any eligible death benefit
+        is paid in full.
       </p>
       {arm === "interactive" && (
         <div className="pilot-demo">
@@ -311,10 +339,11 @@ export function Pilot() {
           <>
             <h1>Now consider Ravi.</h1>
             <p>
-              Ravi’s current workplace life cover includes 31 August and ends
-              that night. His new cover begins on 11 September. His family can
-              use ₹27,000 of savings and needs ₹9,000 each month. He has no
-              separate policy.
+              Ravi’s current workplace life cover includes{" "}
+              {shortDate(ravi.last)} and ends that night. His new cover begins
+              on {shortDate(ravi.first)}. His family can use{" "}
+              {rupees(Number(ravi.savings))} of savings and needs{" "}
+              {rupees(runway.monthly)} each month. He has no separate policy.
             </p>
             {[...questions, { title: relevance, answers: scale }].map(
               (q, i) => (
@@ -342,8 +371,10 @@ export function Pilot() {
           <>
             <h1>Thank you.</h1>
             <p>
-              Ravi has 10 days between workplace covers, from 1 to 10 September.
-              His family’s ₹27,000 funds three full months at ₹9,000 per month.
+              Ravi has {interval.days} days between workplace covers, from{" "}
+              {shortDate(interval.from!)} to {shortDate(interval.through!)}. His
+              family’s {rupees(runway.resources)} funds {runway.funded} full
+              months at {rupees(runway.monthly)} per month.
             </p>
             <p>
               When you change jobs, check the certificate and ask HR or your

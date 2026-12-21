@@ -1,3 +1,5 @@
+import { IncomePeriod, PeriodPicker } from "./components/IncomePeriod";
+import { defaultPeriod, periodLabel, months as monthNames } from "./domain";
 import { Pilot } from "./components/Pilot";
 import { JobSwitch } from "./components/JobSwitch";
 import { Payday } from "./components/Payday";
@@ -88,7 +90,8 @@ function App() {
     window.addEventListener("hashchange", route);
     return () => window.removeEventListener("hashchange", route);
   }, []);
-  if (!routeName || routeName === "#switch") return <JobSwitch />;
+  if (!routeName || routeName === "#switch" || routeName === "#guide")
+    return <JobSwitch />;
   if (routeName === "#pilot") return <Pilot />;
   return <HouseholdApp />;
 }
@@ -100,6 +103,7 @@ function HouseholdApp() {
   const [paydays, setPaydays] = useState(defaultPaydays);
   const [month, selectMonth] = useState(0);
   const [gapOnly, setGapOnly] = useState(false);
+  const [period, setPeriod] = useState(defaultPeriod);
   const [previewDip, setPreviewDip] = useState(40);
   const [exporting, setExporting] = useState(false);
   const [prepared, setPrepared] = useState(false);
@@ -181,11 +185,13 @@ function HouseholdApp() {
       </div>
     );
   const activeShock = page === "planner" || page === "calendar" ? shock : 0;
-  const option = analyse(profile, activeShock, true);
+  const option = analyse(profile, activeShock, true, period);
   const adjusted = prepared && option.extra > 0;
-  const result = adjusted ? option : analyse(profile, activeShock);
+  const result = adjusted
+    ? option
+    : analyse(profile, activeShock, false, period);
   const download = () => setExporting(true);
-  return (
+  const content = (
     <div className="app">
       <button
         className="skip-link"
@@ -336,6 +342,9 @@ function HouseholdApp() {
               <ArrowRight size={16} />
             </a>
             <div className="planner-shortcuts">
+              <a className="text-link" href="#guide">
+                Guided check · 12 languages
+              </a>
               <button className="text-link" onClick={() => go("payday")}>
                 <CalendarDays size={17} /> Check payday against due date{" "}
                 <ArrowRight size={16} />
@@ -355,12 +364,13 @@ function HouseholdApp() {
             </div>
             <div className="planner-grid">
               <section className="card scenario">
-                <div className="eyebrow">June to August</div>
-                <h2>Monsoon scenario</h2>
+                <div className="eyebrow">{periodLabel(period, true)}</div>
+                <h2>Income scenario</h2>
                 <p>
-                  Try a lower income for these three months. See how long your
-                  premium reserve lasts.
+                  Choose when income falls. See how long your premium reserve
+                  lasts.
                 </p>
+                <PeriodPicker />
                 <div className="slider-value">
                   {shock}%<span> income reduction</span>
                 </div>
@@ -371,12 +381,12 @@ function HouseholdApp() {
                   id="shock"
                   style={
                     {
-                      "--amount": (shock / 60) * 100 + "%",
+                      "--amount": shock + "%",
                     } as React.CSSProperties
                   }
                   type="range"
                   min="0"
-                  max="60"
+                  max="100"
                   step="5"
                   value={shock}
                   onChange={(e) => {
@@ -386,7 +396,7 @@ function HouseholdApp() {
                 />
                 <div className="slider-labels">
                   <span>No change</span>
-                  <span>60% lower</span>
+                  <span>100% lower</span>
                 </div>
                 <div className="scenario-buttons">
                   {[0, 20, 40].map((n) => (
@@ -440,7 +450,9 @@ function HouseholdApp() {
                       : adjusted
                         ? "Saving " +
                           rupees(option.extra) +
-                          " more before June closes the gap without changing your opening reserve."
+                          " more before " +
+                          monthNames[period.start] +
+                          " closes the gap without changing your opening reserve."
                         : "Your reserve and planned savings cover each monthly premium in this scenario."}
                 </p>
                 {profile.premium > 0 && (
@@ -524,7 +536,7 @@ function HouseholdApp() {
                       <span>
                         ·{" "}
                         {shock
-                          ? shock + "% dip in Jun–Aug"
+                          ? shock + "% dip in " + periodLabel(period)
                           : "Baseline forecast"}
                       </span>
                     </p>
@@ -663,9 +675,12 @@ function HouseholdApp() {
                             >
                               <td>
                                 <strong>{r.month}</strong>
-                                {["Jun", "Jul", "Aug"].includes(r.month) && (
-                                  <span className="season">Monsoon</span>
-                                )}
+                                {shock > 0 &&
+                                  monthNames
+                                    .slice(period.start, period.end + 1)
+                                    .includes(r.month) && (
+                                    <span className="season">Income dip</span>
+                                  )}
                               </td>
                               <td>{rupees(r.income)}</td>
                               <td className="positive">
@@ -723,10 +738,10 @@ function HouseholdApp() {
                   earlier months with spare capacity. In the stress scenario,
                   the original plan stays fixed and contributions are capped
                   again by the reduced capacity. The optional adjustment uses
-                  unused savings capacity from January to May, starting with the
-                  month that has the most room. Additions stop at the funding
-                  gap or the annual premium target. The premium is due after
-                  each month’s contribution. Shortfalls are recorded as
+                  unused savings capacity before the income drop, starting with
+                  the month that has the most room. Additions stop at the
+                  funding gap or the annual premium target. The premium is due
+                  after each month’s contribution. Shortfalls are recorded as
                   unfunded. They stay unpaid in this forecast. The reserve earns
                   no interest. Household expense deficits, actual payment dates,
                   grace periods and policy status are outside this model.
@@ -889,6 +904,20 @@ function HouseholdApp() {
         />
       )}
     </div>
+  );
+  return (
+    <IncomePeriod.Provider
+      value={{
+        period,
+        change: (p) => {
+          setPeriod(p);
+          setPrepared(false);
+          setGapOnly(false);
+        },
+      }}
+    >
+      {content}
+    </IncomePeriod.Provider>
   );
 }
 function Brand() {

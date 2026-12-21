@@ -1,14 +1,21 @@
 import { execFile } from "node:child_process";
 import { resolve } from "node:path";
-import { analyse, checklistLabels, type Profile } from "../src/domain.js";
+import {
+  periodLabel,
+  type DipPeriod,
+  analyse,
+  checklistLabels,
+  type Profile,
+} from "../src/domain.js";
 let running = 0;
 
 export function planPdf(
   profile: Profile,
   shock: number,
   prepare: boolean,
+  period: DipPeriod,
 ): Promise<Buffer> {
-  const plan = analyse(profile, shock, prepare);
+  const plan = analyse(profile, shock, prepare, period);
   // Only send the figures needed for the sheet. No identifiers or temporary files.
   const { checklist, cover, premium, reserve } = profile;
   const data = JSON.stringify({
@@ -19,6 +26,7 @@ export function planPdf(
     premium,
     reserve,
     shock,
+    period: periodLabel(period),
     example: profile.example,
   });
   return new Promise((resolveFile, reject) => {

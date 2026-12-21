@@ -1,5 +1,15 @@
-import { useState } from "react";
+import { Guide, LanguagePicker } from "./Guide";
 import {
+  readLanguage,
+  rememberLanguage,
+  languages,
+  type GuideState,
+} from "../guide";
+import { useEffect, useState } from "react";
+import {
+  Presentation,
+  ShieldCheck,
+  ArrowDown,
   ArrowRight,
   BriefcaseBusiness,
   CalendarDays,
@@ -18,7 +28,11 @@ import {
   calendarDay,
   coverBreak,
   compareJobs,
-  firstJobExample,
+  jobStages,
+  type Stage,
+  upcomingExample,
+  indiaToday,
+  type ExtraBill,
   ownValues,
   moneyValue,
   checkNextDebit,
@@ -26,6 +40,12 @@ import {
 } from "../transition";
 import { rupees } from "../format";
 import "./job-switch.css";
+import "./balance-explorer.css";
+import { BalanceExplorer } from "./BalanceExplorer";
+import "./switch-layout.css";
+import type { Scenario } from "./SaveScenario";
+import { LivePitch } from "./LivePitch";
+import { FundingTarget } from "./FundingTarget";
 
 type Phrase = (en: string, hi: string) => string;
 function Money({
@@ -69,9 +89,16 @@ function Money({
 }
 
 function NextDebit({ t }: { t: Phrase }) {
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
+  const [today, setToday] = useState(() => indiaToday());
+  useEffect(() => {
+    const refresh = () => setToday(indiaToday());
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, []);
   const [v, set] = useState({
     cash: "",
     essentials: "",
@@ -206,10 +233,20 @@ function NextDebit({ t }: { t: Phrase }) {
   );
 }
 
-function AskHR({ t, close }: { t: Phrase; close: () => void }) {
+function AskHR({
+  t,
+  close,
+  last,
+  first,
+}: {
+  t: Phrase;
+  close: () => void;
+  last: string;
+  first: string;
+}) {
   const [next, setNext] = useState(false);
   const [state, setState] = useState("");
-  const message = next
+  const draft = next
     ? t(
         "Hi, could you confirm whether my benefits include group life insurance? When does my cover start, what is the death benefit, and do I need to enrol or name a nominee? Please share the certificate and any waiting period or eligibility rules.",
         "नमस्ते, क्या मुझे कंपनी से समूह जीवन बीमा मिलेगा? कवर किस तारीख से शुरू होगा, मृत्यु लाभ कितना है और क्या मुझे पंजीकरण या नॉमिनी दर्ज करना होगा? कृपया प्रमाणपत्र, पात्रता और प्रतीक्षा अवधि की जानकारी भेजें।",
@@ -218,6 +255,17 @@ function AskHR({ t, close }: { t: Phrase; close: () => void }) {
         "Hi, could you confirm the last day my group life insurance covers me, the death benefit and any continuation options after I leave? Please share my certificate and tell me how my nominee can contact the insurer.",
         "नमस्ते, कृपया बताएं कि मेरा समूह जीवन बीमा किस तारीख तक लागू रहेगा, मृत्यु लाभ कितना है और नौकरी छोड़ने के बाद कवर जारी रखने के क्या विकल्प हैं। कृपया मेरा प्रमाणपत्र और नॉमिनी के लिए बीमाकर्ता का संपर्क साझा करें।",
       );
+  const known = next ? first : last;
+  const suggested =
+    draft +
+    (known === "—"
+      ? ""
+      : t(` Is ${known} the correct date?`, ` क्या ${known} सही तारीख है?`));
+  const [edits, setEdits] = useState<
+    Partial<Record<"before" | "after", string>>
+  >({});
+  const employer = next ? "after" : "before";
+  const message = edits[employer] ?? suggested;
   return (
     <dialog
       ref={(node) => {
@@ -255,20 +303,33 @@ function AskHR({ t, close }: { t: Phrase; close: () => void }) {
       </div>
       <textarea
         aria-label={t("Message to HR", "एचआर के लिए संदेश")}
-        readOnly
         value={message}
-        onFocus={(e) => {
-          e.target.select();
+        onChange={(e) => {
+          setEdits({ ...edits, [employer]: e.target.value });
+          setState("");
         }}
       />
       <p>
         {t(
-          "This draft contains no salary or family details. Nothing is sent automatically.",
-          "इस संदेश में वेतन या परिवार की जानकारी नहीं है। कोई संदेश अपने आप नहीं भेजा जाएगा।",
+          "Edit each message before copying. Changes clear when you close this window. Nothing is sent automatically.",
+          "कॉपी करने से पहले संदेश बदलें। विंडो बंद करने पर बदलाव मिटेंगे। कोई संदेश अपने आप नहीं भेजा जाएगा।",
         )}
       </p>
+      {message !== suggested && (
+        <button
+          className="text-link"
+          onClick={() => {
+            setEdits({ ...edits, [employer]: undefined });
+            setState("");
+          }}
+        >
+          {t("Restore draft", "मूल संदेश लौटाएँ")}
+        </button>
+      )}
       <button
         className="button primary"
+        aria-label={t("Copy message", "संदेश कॉपी करें")}
+        disabled={!message.trim()}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(message);
@@ -285,19 +346,74 @@ function AskHR({ t, close }: { t: Phrase; close: () => void }) {
   );
 }
 
-type Stage = "before" | "between" | "after";
-export function JobSwitch() {
-  const [hi, setHi] = useState(false);
+export function JobSwitch({
+  offline = false,
+  present = false,
+  initial,
+  shell,
+}: {
+  offline?: boolean;
+  present?: boolean;
+  initial?: Scenario;
+  shell?: string;
+}) {
+  const [pitch, setPitch] = useState(present);
+  const [guide, setGuide] = useState<GuideState>(
+    () =>
+      initial?.guide ?? {
+        language: initial ? (initial.hi ? "hi" : "en") : readLanguage(),
+        meanings: true,
+        step: 0,
+        monthly: "",
+      },
+  );
+  const [guided, setGuided] = useState(
+    () =>
+      !!initial?.guide ||
+      location.hash === "#guide" ||
+      !!document.getElementById("root")?.dataset.guide,
+  );
+  const [hi, setHi] = useState(
+    initial?.hi ?? (guide.language === "hi" && !present),
+  );
+  function patch(change: Partial<GuideState>) {
+    if (change.language) {
+      rememberLanguage(change.language);
+      setHi(change.language === "hi");
+    }
+    setGuide((prev) => ({ ...prev, ...change }));
+  }
+  function openGuide(language = guide.language) {
+    patch({ language, step: 0 });
+    setGuided(true);
+  }
+  useEffect(() => {
+    const route = () => {
+      if (location.hash === "#guide") patch({ step: 0 });
+      setGuided(location.hash === "#guide");
+    };
+    window.addEventListener("hashchange", route);
+    return () => window.removeEventListener("hashchange", route);
+  }, []);
   const t: Phrase = (en, hn) => (hi ? hn : en);
-  const [mode, setMode] = useState<"sample" | "own">("sample");
-  const [sample, setSample] = useState(firstJobExample),
-    [own, setOwn] = useState(ownValues);
+  const [mode, setMode] = useState<"sample" | "own">(
+    initial?.sample === false ? "own" : "sample",
+  );
+  const [sample, setSample] = useState(() =>
+      initial?.sample ? initial.v : upcomingExample(),
+    ),
+    [own, setOwn] = useState(initial?.sample === false ? initial.v : ownValues);
   const [showHR, setShowHR] = useState(false);
-  const [stage, setStage] = useState<Stage>("between");
+  const [preview, setPreview] = useState<number | null>(
+    initial?.preview ?? null,
+  );
+  const [goal, setGoal] = useState(initial?.goal ?? 6);
+  const [stage, setStage] = useState<Stage>(initial?.stage ?? "between");
   const v = mode === "sample" ? sample : own;
   const range = coverBreak(v.last, v.first);
   const selected = stage === "between" && range?.days === 0 ? "after" : stage;
-  const plans = compareJobs(v);
+  const base = compareJobs(v);
+  const plans = preview === null ? base : compareJobs(v, preview);
   const data = plans?.[selected];
   const date = (iso: string) =>
     calendarDay(iso) === null
@@ -309,10 +425,21 @@ export function JobSwitch() {
           timeZone: "UTC",
         }).format(new Date(iso));
   function update(changes: Partial<SwitchValues>) {
+    setPreview(null);
     (mode === "sample" ? setSample : setOwn)({ ...v, ...changes });
   }
+  function changeBill(index: number, patch: Partial<ExtraBill>) {
+    update({
+      bills: v.bills.map((bill, i) =>
+        i === index ? { ...bill, ...patch } : bill,
+      ),
+    });
+  }
   function field(
-    key: Exclude<keyof SwitchValues, "householdMonths" | "studyMonths">,
+    key: Exclude<
+      keyof SwitchValues,
+      "householdMonths" | "studyMonths" | "personalWait" | "workWait" | "bills"
+    >,
     label: string,
   ) {
     return (
@@ -324,8 +451,7 @@ export function JobSwitch() {
       />
     );
   }
-  const stages: Stage[] =
-    range?.days === 0 ? ["before", "after"] : ["before", "between", "after"];
+  const stages = jobStages(range);
   const labels = {
     before: t("Current job", "मौजूदा नौकरी"),
     between: range
@@ -335,22 +461,88 @@ export function JobSwitch() {
   };
   const months = (n: number) =>
     t(n + " month" + (n === 1 ? "" : "s"), n + " महीने");
+  const shortest = plans ? Math.min(...stages.map((s) => plans[s].funded)) : 0;
+  function jump(id: string) {
+    const el = document.getElementById(id);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  function switchMode(m: "own" | "sample") {
+    if (mode === m) return;
+    setMode(m);
+    setPreview(null);
+    setGoal(6);
+    setStage("between");
+    patch({ step: 0, monthly: "" });
+  }
+  if (guided)
+    return (
+      <Guide
+        scenario={{
+          guide,
+          v,
+          goal,
+          stage,
+          hi,
+          sample: mode === "sample",
+          preview,
+        }}
+        clearPreview={() => setPreview(null)}
+        patch={patch}
+        update={(changes) => {
+          if ("last" in changes || "first" in changes) setStage("between");
+          update(changes);
+        }}
+        changeBill={changeBill}
+        shell={shell}
+        switchMode={switchMode}
+        setGoal={setGoal}
+        close={() => {
+          setGuided(false);
+          if (location.hash === "#guide") location.hash = "switch";
+          window.scrollTo(0, 0);
+        }}
+      />
+    );
   return (
     <div className="job-page" lang={hi ? "hi" : "en-IN"}>
       <header>
         <div className="container header-inner">
-          <a href="#overview" className="brand">
+          <a href={offline ? "#root" : "#overview"} className="brand">
             <img src="/saath.svg" width={39} height={39} alt="" />
             Saath
           </a>
+          <div className="switch-nav">
+            <button onClick={() => jump("cover-dates")}>
+              {t("Cover dates", "कवर की तारीखें")}
+            </button>
+            <button onClick={() => jump("expense-editor")}>
+              {t("Family expenses", "परिवार के खर्च")}
+            </button>
+            <button onClick={() => jump("job-details")}>
+              {t("Monthly breakdown", "मासिक हिसाब")}
+            </button>
+          </div>
           <div className="job-links">
-            <button className="text-link" onClick={() => setHi(!hi)}>
+            <button
+              className="text-link"
+              onClick={() => patch({ language: hi ? "en" : "hi" })}
+            >
               <Languages size={17} />
               {t("हिन्दी", "English")}
             </button>
-            <a className="button secondary" href="#overview">
-              {t("Household planner", "घरेलू योजना")} <ArrowRight size={15} />
-            </a>
+            {offline ? (
+              <span>{t("Offline", "ऑफ़लाइन")}</span>
+            ) : (
+              <a className="button secondary" href="#overview">
+                {t("Household planner", "घरेलू योजना")} <ArrowRight size={15} />
+              </a>
+            )}
           </div>
         </div>
       </header>
@@ -367,50 +559,124 @@ export function JobSwitch() {
               <em>{t("come with you?", "जीवन बीमा साथ रहेगा?")}</em>
             </h1>
             <p>
-              {mode === "sample"
+              {plans?.before.horizon
                 ? t(
-                    "Asha, 23, helps pay for groceries and her sister’s studies. If she died between jobs, how long could her family cover those costs?",
-                    "23 साल की आशा घर के राशन और बहन की पढ़ाई में मदद करती है। नौकरी बदलते समय उसकी मृत्यु हो जाए तो परिवार कब तक ये खर्च उठा पाएगा?",
+                    `${mode === "sample" ? "Asha’s family" : "Your family"} would need ${rupees(plans.before.needed)} over ${months(plans.before.horizon)}. See how a job change affects the bills they can pay on time.`,
+                    `${mode === "sample" ? "आशा के परिवार" : "आपके परिवार"} को ${months(plans.before.horizon)} में ${rupees(plans.before.needed)} चाहिए। देखें कि नौकरी बदलने पर कौन से खर्च समय पर पूरे होंगे।`,
                   )
                 : t(
-                    "Enter the bills your family relies on you for. Compare what they could pay if you died before, during or after your job change.",
-                    "वे खर्च भरें जो आपका परिवार आपकी मदद से चलाता है। देखें कि नौकरी बदलने से पहले, बीच में या बाद में आपकी मृत्यु हो जाए तो परिवार कब तक ये खर्च उठा पाएगा।",
+                    "Enter the bills your family depends on to compare life cover across jobs.",
+                    "अलग-अलग नौकरियों में जीवन बीमा की तुलना के लिए परिवार के खर्च भरें।",
                   )}
             </p>
-            <div className="job-toggle">
-              {(["sample", "own"] as const).map((m) => (
+            <div className="guide-launch">
+              <button className="button primary" onClick={() => openGuide()}>
+                {t("Start guided check", "चरणों में जाँचें")}
+                <ArrowRight size={16} />
+              </button>
+              <LanguagePicker language={guide.language} choose={openGuide} />
+              <small>
+                {Object.keys(languages).length} {t("languages", "भाषाएँ")}
+              </small>
+            </div>
+            <div className="switch-actions">
+              <div className="job-toggle">
+                {(["sample", "own"] as const).map((m) => (
+                  <button
+                    key={m}
+                    aria-pressed={mode === m}
+                    onClick={() => switchMode(m)}
+                  >
+                    {m === "sample"
+                      ? t("Asha’s example", "आशा का उदाहरण")
+                      : t("My numbers", "मेरी जानकारी")}
+                  </button>
+                ))}
+              </div>
+              {data?.horizon ? (
                 <button
-                  key={m}
-                  aria-pressed={mode === m}
-                  onClick={() => {
-                    setMode(m);
-                    setStage("between");
-                  }}
+                  className="text-link open-pitch"
+                  onClick={() => setPitch(true)}
                 >
-                  {m === "sample"
-                    ? t("Asha’s example", "आशा का उदाहरण")
-                    : t("My numbers", "मेरी जानकारी")}
+                  <Presentation size={18} />{" "}
+                  {t("Present this scenario", "यह स्थिति दिखाएँ")}
                 </button>
-              ))}
+              ) : null}
             </div>
           </div>
-          <img src="/first-job.webp" alt="" width="1100" height="733" />
+          <figure className="switch-visual">
+            <img src="/first-job.webp" alt="" width="1100" height="733" />
+            {data?.horizon ? (
+              <button
+                className="hero-metric"
+                onClick={() => jump("funding-summary")}
+              >
+                <svg
+                  width="46"
+                  height="46"
+                  viewBox="0 0 46 46"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="23"
+                    cy="23"
+                    r="20"
+                    fill="none"
+                    stroke="#e4ede7"
+                    strokeWidth="4"
+                  />
+                  <circle
+                    cx="23"
+                    cy="23"
+                    r="20"
+                    fill="none"
+                    stroke="#13806b"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    transform="rotate(-90 23 23)"
+                    pathLength="100"
+                    strokeDasharray={(100 * shortest) / data.horizon + " 100"}
+                  />
+                  <ShieldCheck size={21} x={12.5} y={12.5} />
+                </svg>
+                <span>
+                  {t("Shortest runway", "सबसे कम अवधि")}
+                  <b>{months(shortest)}</b>
+                </span>
+                <ArrowDown size={15} />
+              </button>
+            ) : null}
+          </figure>
         </div>
         <section
           className="job-dates card"
+          id="cover-dates"
+          tabIndex={-1}
           aria-label={t("Workplace cover dates", "कंपनी के कवर की तारीखें")}
         >
+          <div className="date-heading">
+            <CalendarDays size={19} />
+            <h2>{t("Workplace cover dates", "कंपनी के कवर की तारीखें")}</h2>
+          </div>
           <div className="job-range">
             <label>
               {t("Last day covered at current job", "मौजूदा कवर का आखिरी दिन")}
-              <input
-                type="date"
-                value={v.last}
-                onChange={(e) => {
-                  update({ last: e.target.value });
-                  setStage("between");
-                }}
-              />
+              <span className="cover-input">
+                <input
+                  type="date"
+                  value={v.last}
+                  onChange={(e) => {
+                    update({ last: e.target.value });
+                    setStage("between");
+                  }}
+                />
+                {v.last && (
+                  <span aria-hidden="true">
+                    {date(v.last)}
+                    <CalendarDays size={16} />
+                  </span>
+                )}
+              </span>
             </label>
             <div
               className={"job-break" + (range?.days === 0 ? " joined" : "")}
@@ -440,14 +706,22 @@ export function JobSwitch() {
             </div>
             <label>
               {t("First day covered at new job", "नए कवर का पहला दिन")}
-              <input
-                type="date"
-                value={v.first}
-                onChange={(e) => {
-                  update({ first: e.target.value });
-                  setStage("between");
-                }}
-              />
+              <span className="cover-input">
+                <input
+                  type="date"
+                  value={v.first}
+                  onChange={(e) => {
+                    update({ first: e.target.value });
+                    setStage("between");
+                  }}
+                />
+                {v.first && (
+                  <span aria-hidden="true">
+                    {date(v.first)}
+                    <CalendarDays size={16} />
+                  </span>
+                )}
+              </span>
             </label>
             <button className="button primary" onClick={() => setShowHR(true)}>
               <MessageCircle size={17} />
@@ -461,10 +735,41 @@ export function JobSwitch() {
             )}
           </p>
         </section>
+        {base && plans && plans.before.horizon > 0 && (
+          <FundingTarget
+            key={mode}
+            stage={selected}
+            shell={shell}
+            inspect={(s) => {
+              setStage(s);
+              jump("job-details");
+            }}
+            {...{
+              plans,
+              base,
+              range,
+              labels,
+              v,
+              hi,
+              t,
+              date,
+              goal,
+              setGoal,
+              preview,
+              setPreview,
+            }}
+            sample={mode === "sample"}
+          />
+        )}
         <div
           className={mode === "own" ? "job-grid personal-inputs" : "job-grid"}
         >
-          <section className="job-results" aria-labelledby="job-result-title">
+          <section
+            id="job-details"
+            tabIndex={-1}
+            className="job-results"
+            aria-labelledby="job-result-title"
+          >
             <div className="job-tabs">
               {stages.map((m) => (
                 <button
@@ -478,7 +783,10 @@ export function JobSwitch() {
             </div>
             <div aria-live="polite">
               <h2 id="job-result-title">
-                {t("Family expenses funded", "परिवार के खर्च की व्यवस्था")}
+                {t(
+                  "Full months before the first shortfall",
+                  "पहली कमी से पहले पूरे महीने",
+                )}
               </h2>
               {!data || !plans ? (
                 <p>
@@ -496,9 +804,23 @@ export function JobSwitch() {
                 </p>
               ) : (
                 <>
+                  {preview !== null && (
+                    <p>
+                      {t("Savings preview", "बचत का अनुमान")} · +
+                      {rupees(preview)}
+                    </p>
+                  )}
                   <div className="job-runway">
                     <b>{data.funded}</b> {t("of", "/")} {months(data.horizon)}
                   </div>
+                  {data.immediateFunded > data.funded && (
+                    <p>
+                      {t(
+                        `With immediate payouts, the money would last ${months(data.immediateFunded)}.`,
+                        `तुरंत भुगतान मिलने पर रकम ${months(data.immediateFunded)} तक चलेगी।`,
+                      )}
+                    </p>
+                  )}
                   {selected === "between" &&
                     plans.before.funded !== data.funded && (
                       <span className="job-comparison">
@@ -512,71 +834,127 @@ export function JobSwitch() {
                         )}
                       </span>
                     )}
-                  <div className="job-bars" aria-hidden="true">
-                    {data.ledger.map(({ left }, i) => (
-                      <i key={i} className={left >= 0 ? "filled" : ""} />
-                    ))}
-                  </div>
-                  <p>
-                    {data.shortfall
-                      ? t(
-                          "The first shortfall is in month " +
-                            (data.funded + 1) +
-                            ". Over " +
-                            months(data.horizon) +
-                            ", the family would need " +
-                            rupees(data.shortfall) +
-                            " more for these bills.",
-                          "महीना " +
-                            (data.funded + 1) +
-                            " आते ही रकम कम पड़ेगी। " +
-                            data.horizon +
-                            " महीनों में इन खर्चों के लिए " +
-                            rupees(data.shortfall) +
-                            " और चाहिए।",
-                        )
-                      : t(
-                          "The resources entered cover all listed expenses for this period.",
-                          "दर्ज रकम इस अवधि के सभी बताए गए खर्चों के लिए पर्याप्त है।",
-                        )}
-                  </p>
-                  <dl>
-                    {[
-                      [t("Family savings", "परिवार की बचत"), v.savings],
-                      [
-                        t("Personal life benefit", "निजी जीवन बीमा"),
-                        v.personal,
-                      ],
-                      [
-                        t("Work life benefit", "कंपनी का जीवन बीमा"),
-                        selected === "before"
-                          ? v.current
-                          : selected === "after"
-                            ? v.next
-                            : "0",
-                      ],
-                      [
-                        t("Total cost of these bills", "इन खर्चों का कुल योग"),
-                        data.needed,
-                      ],
-                    ].map(([label, n]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{rupees(Number(n))}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <p className="job-caption">
-                    {t(
-                      "This assumes eligible death benefits are paid in full. Changing jobs alone pays nothing. Actual claim timing and eligibility vary.",
-                      "यह उदाहरण मानता है कि पात्र मृत्यु लाभ पूरा मिलता है। सिर्फ नौकरी बदलने पर भुगतान नहीं मिलता। दावे की पात्रता और समय अलग हो सकते हैं।",
-                    )}
-                  </p>
                 </>
               )}
             </div>
+            {data && data.horizon > 0 && (
+              <>
+                <BalanceExplorer key={mode + selected} data={data} t={t} />
+                {data.peakGap ? (
+                  <div className="job-gap">
+                    <strong>
+                      {t(
+                        `First shortfall in month ${data.funded + 1}`,
+                        `पहली कमी महीने ${data.funded + 1} में`,
+                      )}
+                    </strong>
+                    <p>
+                      {t(
+                        `An extra ${rupees(data.peakGap)} in savings today would cover every bill on time. The largest gap is in month ${data.peakMonth}.`,
+                        `आज ${rupees(data.peakGap)} की अतिरिक्त बचत हो तो सभी खर्च समय पर पूरे होंगे। सबसे बड़ी कमी महीने ${data.peakMonth} में है।`,
+                      )}
+                    </p>
+                    {data.peakGap > data.shortfall && (
+                      <p>
+                        {t(
+                          `Of that, ${rupees(data.peakGap - data.shortfall)} is needed only while waiting. After all payouts, the remaining shortfall is ${rupees(data.shortfall)}.`,
+                          `इसमें से ${rupees(data.peakGap - data.shortfall)} सिर्फ भुगतान मिलने तक चाहिए। सभी भुगतान मिलने के बाद ${rupees(data.shortfall)} की कमी रहेगी।`,
+                        )}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p>
+                    {t(
+                      "Every listed bill can be paid on time.",
+                      "दर्ज सभी खर्च समय पर पूरे हो सकते हैं।",
+                    )}
+                  </p>
+                )}
+                <dl>
+                  {[
+                    [
+                      t("Family savings", "परिवार की बचत"),
+                      Number(v.savings) + (preview ?? 0),
+                    ],
+                    [t("Personal life benefit", "निजी जीवन बीमा"), v.personal],
+                    [
+                      t("Work life benefit", "कंपनी का जीवन बीमा"),
+                      selected === "before"
+                        ? v.current
+                        : selected === "after"
+                          ? v.next
+                          : "0",
+                    ],
+                    [
+                      t("Total cost of these bills", "इन खर्चों का कुल योग"),
+                      data.needed,
+                    ],
+                  ].map(([label, n]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{rupees(Number(n))}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="job-caption">
+                  {t(
+                    "This assumes eligible death benefits are paid in full. Changing jobs alone pays nothing. Actual claim timing and eligibility vary.",
+                    "यह उदाहरण मानता है कि पात्र मृत्यु लाभ पूरा मिलता है। सिर्फ नौकरी बदलने पर भुगतान नहीं मिलता। दावे की पात्रता और समय अलग हो सकते हैं।",
+                  )}
+                </p>
+              </>
+            )}
+
+            {data && data.horizon > 0 && (
+              <details className="job-ledger">
+                <summary>
+                  {t("Check month by month", "हर महीने का हिसाब देखें")}
+                </summary>
+                <p>
+                  {t(
+                    "Start with savings. Add payouts before bills and carry any unpaid amount forward. Negative balances show unpaid bills.",
+                    "बचत में बीमा भुगतान जोड़कर खर्च घटाएँ। बची हुई कमी अगले महीने भी गिनी जाती है। ऋणात्मक शेष बकाया खर्च दिखाता है।",
+                  )}
+                </p>
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label={t("Monthly balances", "मासिक शेष")}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        {[
+                          t("Month", "महीना"),
+                          t("Payout", "भुगतान"),
+                          t("Bills", "खर्च"),
+                          t("Balance", "शेष"),
+                        ].map((h) => (
+                          <th key={h} scope="col">
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.ledger.map(({ due, received, left }, i) => (
+                        <tr key={i}>
+                          <th scope="row">{i + 1}</th>
+                          <td>{rupees(received)}</td>
+                          <td>{rupees(due)}</td>
+                          <td className={left < 0 ? "negative" : ""}>
+                            {rupees(left)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
           </section>
-          <section className="job-edit card">
+          <section className="job-edit card" id="expense-editor" tabIndex={-1}>
             <div className="section-title">
               <h2>
                 <PencilLine size={18} />
@@ -585,7 +963,9 @@ export function JobSwitch() {
               <button
                 className="text-link"
                 onClick={() => {
-                  if (mode === "sample") setSample(firstJobExample);
+                  setPreview(null);
+                  setGoal(6);
+                  if (mode === "sample") setSample(upcomingExample());
                   else setOwn(ownValues);
                   setStage("between");
                 }}
@@ -621,7 +1001,7 @@ export function JobSwitch() {
                         update({ [duration]: Number(e.target.value) })
                       }
                     >
-                      {[1, 3, 6, 12, 18, 24, 36, 48, 60].map((n) => (
+                      {Array.from({ length: 120 }, (_, i) => i + 1).map((n) => (
                         <option key={n} value={n}>
                           {months(n)}
                         </option>
@@ -631,6 +1011,81 @@ export function JobSwitch() {
                 </div>
               );
             })}
+            {v.bills.map((bill, i) => (
+              <fieldset className="additional-bill" key={i}>
+                <legend>
+                  {t("Expense", "खर्च")} {i + 1}
+                </legend>
+                <label>
+                  {t("Expense name", "खर्च का नाम")}
+                  <input
+                    maxLength={60}
+                    value={bill.name}
+                    onChange={(e) => changeBill(i, { name: e.target.value })}
+                  />
+                </label>
+                <Money
+                  t={t}
+                  name={t("Monthly amount", "मासिक रकम")}
+                  value={bill.amount}
+                  set={(amount) => changeBill(i, { amount })}
+                />
+                <label>
+                  {t("Start month", "शुरुआती महीना")}
+                  <select
+                    value={bill.start}
+                    onChange={(e) => {
+                      const start = Number(e.target.value);
+                      changeBill(i, {
+                        start,
+                        months: Math.min(bill.months, 121 - start),
+                      });
+                    }}
+                  >
+                    {Array.from({ length: 120 }, (_, n) => (
+                      <option key={n}>{n + 1}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("Duration", "अवधि")}
+                  <select
+                    value={bill.months}
+                    onChange={(e) =>
+                      changeBill(i, { months: Number(e.target.value) })
+                    }
+                  >
+                    {Array.from({ length: 121 - bill.start }, (_, n) => (
+                      <option value={n + 1} key={n}>
+                        {months(n + 1)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  className="text-link"
+                  onClick={() =>
+                    update({ bills: v.bills.filter((_, j) => i !== j) })
+                  }
+                >
+                  <X size={14} />
+                  {t("Remove expense", "खर्च हटाएँ")}
+                </button>
+              </fieldset>
+            ))}
+            <button
+              className="text-link add-bill"
+              onClick={() =>
+                update({
+                  bills: [
+                    ...v.bills,
+                    { name: "", amount: "0", start: 1, months: 1 },
+                  ],
+                })
+              }
+            >
+              + {t("Add an expense", "खर्च जोड़ें")}
+            </button>
             <h3>{t("What could the family use?", "परिवार के लिए उपलब्ध रकम")}</h3>
             <div className="job-fields">
               {field(
@@ -650,14 +1105,73 @@ export function JobSwitch() {
                 "सिर्फ जीवन बीमा लाभ गिनें। अपुष्ट रकम ₹0 रखें। स्वास्थ्य बीमा और आपातकालीन बचत शामिल न करें।",
               )}
             </p>
+            <h3>
+              {t("What if a payout takes time?", "अगर बीमा भुगतान में देर हो तो?")}
+            </h3>
+            <div className="job-fields">
+              {(["personalWait", "workWait"] as const).map((key) => (
+                <label key={key}>
+                  {key === "personalWait"
+                    ? t("Personal cover wait", "निजी बीमा में देरी")
+                    : t("Work cover wait", "कंपनी बीमा में देरी")}
+                  <select
+                    value={v[key]}
+                    onChange={(e) => update({ [key]: Number(e.target.value) })}
+                  >
+                    {Array.from({ length: 13 }, (_, n) => (
+                      <option key={n} value={n}>
+                        {n ? months(n) : t("Immediate", "तुरंत")}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <p>
+              {["personalWait", "workWait"].map((key) => {
+                if (
+                  key === "workWait"
+                    ? !(Number(v.current) > 0 || Number(v.next) > 0)
+                    : !(Number(v.personal) > 0)
+                )
+                  return null;
+                const wait = key === "workWait" ? v.workWait : v.personalWait;
+                const name =
+                  key === "workWait"
+                    ? t("Work", "कंपनी")
+                    : t("Personal", "निजी");
+                return (
+                  <span key={key}>
+                    {wait
+                      ? t(
+                          `${name} cover would pay before month ${wait + 1}’s bills. `,
+                          `${name} बीमा का भुगतान महीने ${wait + 1} के खर्च से पहले होगा। `,
+                        )
+                      : t(
+                          `${name} cover is counted before the first bill. `,
+                          `${name} बीमा पहले खर्च से पहले गिना जाता है। `,
+                        )}
+                  </span>
+                );
+              })}
+              {t(
+                "These are assumptions for eligible claims. Workplace benefits are excluded between jobs.",
+                "ये पात्र दावों के अनुमान हैं। बीच के दिनों में कंपनी का लाभ शामिल नहीं है।",
+              )}
+            </p>
           </section>
         </div>
         <div className="job-private">
           <LockKeyhole size={15} />
-          {t(
-            "This check runs on your device. Amounts clear when you open the household planner.",
-            "गणना आपके डिवाइस पर होती है। घरेलू योजना खोलने पर ये रकम मिट जाती हैं।",
-          )}
+          {offline
+            ? t(
+                "Only saved copies retain your inputs. Keep them private. External policy links require internet.",
+                "सहेजी गई प्रतियों में आपकी जानकारी रहेगी। उन्हें निजी रखें। बाहरी लिंक के लिए इंटरनेट चाहिए।",
+              )
+            : t(
+                "This check runs on your device. Amounts clear when you open the household planner.",
+                "गणना आपके डिवाइस पर होती है। घरेलू योजना खोलने पर ये रकम मिट जाती हैं।",
+              )}
         </div>
         <NextDebit t={t} />
         <details className="job-tools">
@@ -697,13 +1211,41 @@ export function JobSwitch() {
               "स्वतंत्र जीवन बीमा योजना का नमूना",
             )}
           </p>
-          <a href="#payday" className="text-link">
-            {t("Check annual premium timing", "साल भर का प्रीमियम जाँचें")}{" "}
-            <ArrowRight size={15} />
-          </a>
+          {!offline && (
+            <a href="#payday" className="text-link">
+              {t("Check annual premium timing", "साल भर का प्रीमियम जाँचें")}{" "}
+              <ArrowRight size={15} />
+            </a>
+          )}
         </footer>
       </main>
-      {showHR && <AskHR t={t} close={() => setShowHR(false)} />}
+      {pitch && plans && base && (
+        <LivePitch
+          {...{
+            plans,
+            base,
+            range,
+            labels,
+            v,
+            t,
+            date,
+            preview,
+            setPreview,
+            offline,
+            goal,
+          }}
+          sample={mode === "sample"}
+          close={() => setPitch(false)}
+        />
+      )}
+      {showHR && (
+        <AskHR
+          last={mode === "own" ? date(v.last) : "—"}
+          first={mode === "own" ? date(v.first) : "—"}
+          t={t}
+          close={() => setShowHR(false)}
+        />
+      )}
     </div>
   );
 }

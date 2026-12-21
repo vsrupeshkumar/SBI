@@ -56,7 +56,34 @@ export const exampleProfile: Profile = {
   checklist: [true, true, false, false, false],
   example: true,
 };
-export function analyse(profile: Profile, shock = 0, prepare = false) {
+export type DipPeriod = { start: number; end: number };
+export const defaultPeriod: DipPeriod = { start: 5, end: 7 };
+export function validPeriod({ start, end }: DipPeriod) {
+  return (
+    Number.isInteger(start) &&
+    Number.isInteger(end) &&
+    start >= 0 &&
+    start <= end &&
+    end < months.length
+  );
+}
+export function periodLabel({ start, end }: DipPeriod, long = false) {
+  const name = (i: number) =>
+    long
+      ? new Intl.DateTimeFormat("en-GB", {
+          month: "long",
+          timeZone: "UTC",
+        }).format(new Date(Date.UTC(2000, i, 1)))
+      : months[i];
+  return start === end ? name(start) : name(start) + "–" + name(end);
+}
+export function analyse(
+  profile: Profile,
+  shock = 0,
+  prepare = false,
+  period = defaultPeriod,
+) {
+  if (!validPeriod(period)) throw new Error("Invalid income period");
   profileSchema.parse(profile);
   if (!Number.isFinite(shock) || shock < 0 || shock > 100)
     throw new Error("Invalid income shock");
@@ -99,13 +126,13 @@ export function analyse(profile: Profile, shock = 0, prepare = false) {
     }
   }
   // Run the original plan first. The optional alternative can use only unused
-  // capacity before June. Never count income after an unpaid month against it.
+  // capacity before the selected period. Never count income after an unpaid month against it.
   const topUps = Array<number>(12).fill(0);
   if (prepare && shock > 0) {
-    const base = analyse(profile, shock);
+    const base = analyse(profile, shock, false, period);
     let budget = annualPremium - base.contributed;
     const early = capacities
-      .slice(0, 5)
+      .slice(0, period.start)
       .map((cap, i) => ({ i, free: cap - planned[i] }))
       .sort((a, b) => b.free - a.free || a.i - b.i);
     for (const [due, row] of base.rows.entries()) {
@@ -124,7 +151,7 @@ export function analyse(profile: Profile, shock = 0, prepare = false) {
   let fixedReserve = profile.reserve;
   const rows = profile.income.map((income, i) => {
     const stressedIncome = Math.round(
-      income * (i >= 5 && i <= 7 ? 1 - shock / 100 : 1),
+      income * (i >= period.start && i <= period.end ? 1 - shock / 100 : 1),
     );
     const capacity = Math.floor(
       Math.max(0, stressedIncome - profile.expenses) * 0.2,
@@ -175,11 +202,16 @@ export function analyse(profile: Profile, shock = 0, prepare = false) {
     closingReserve: reserve,
   };
 }
-export function report(profile: Profile, shock: number, prepare = false) {
-  const a = analyse(profile, shock, prepare);
-  return `SAATH | Life-cover continuity plan\n${profile.name} household · ${profile.city}\n${profile.example ? "Illustrative example" : "User-entered planning data"}\n\nMonthly premium: INR ${profile.premium}\nOpening earmarked reserve: INR ${profile.reserve}\nJune–August income reduction: ${shock}%\n${
+export function report(
+  profile: Profile,
+  shock: number,
+  prepare = false,
+  period = defaultPeriod,
+) {
+  const a = analyse(profile, shock, prepare, period);
+  return `SAATH | Life-cover continuity plan\n${profile.name} household · ${profile.city}\n${profile.example ? "Illustrative example" : "User-entered planning data"}\n\nMonthly premium: INR ${profile.premium}\nOpening earmarked reserve: INR ${profile.reserve}\n${periodLabel(period, true)} income reduction: ${shock}%\n${
     a.extra
-      ? "Pre-monsoon additions included: " +
+      ? "Earlier additions included: " +
         a.rows
           .filter((r) => r.extra)
           .map((r) => r.month + " +INR " + r.extra)

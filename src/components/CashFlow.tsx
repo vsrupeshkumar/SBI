@@ -1,3 +1,5 @@
+import { useIncomePeriod } from "./IncomePeriod";
+import { periodLabel } from "../domain";
 import { useState } from "react";
 import { analyse, type Profile } from "../domain";
 import { rupees } from "../format";
@@ -42,9 +44,10 @@ export function CashFlow({
   shock: number;
 }) {
   const [metric, setMetric] = useState<Metric>("income");
-  const [selected, setSelected] = useState(7);
+  const { period } = useIncomePeriod();
+  const [selected, setSelected] = useState(period.end);
   const { rows } = analyse(profile);
-  const scenario = analyse(profile, shock).rows;
+  const scenario = analyse(profile, shock, false, period).rows;
   const max = Math.max(3, ...rows.map((r) => r[metric]));
   const step = 10 ** Math.floor(Math.log10(max / 3));
   const ceiling = Math.ceil(max / 3 / step) * step * 3;
@@ -72,7 +75,9 @@ export function CashFlow({
       </div>
       <div className="legend">
         <span>Original forecast</span>
-        <span>{shock ? shock + "% monsoon dip" : "No income dip"}</span>
+        <span>
+          {shock ? shock + "% dip · " + periodLabel(period) : "No income dip"}
+        </span>
       </div>
       <div className="plot">
         {[3, 2, 1, 0].map((n) => (

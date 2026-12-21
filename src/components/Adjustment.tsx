@@ -19,7 +19,7 @@ export function Adjustment({
     <section className="adjustment card">
       <div className="adjust-copy">
         <span className="eyebrow">
-          <CalendarCheck size={18} /> Before the monsoon
+          <CalendarCheck size={18} /> Before the income drop
         </span>
         <h3>
           {prepared

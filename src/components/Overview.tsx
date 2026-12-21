@@ -1,3 +1,5 @@
+import { useIncomePeriod, PeriodPicker } from "./IncomePeriod";
+import { periodLabel } from "../domain";
 import {
   ArrowRight,
   Pencil,
@@ -195,8 +197,9 @@ function Stress({
   n: number;
   setN: (n: number) => void;
 }) {
-  const result = analyse(profile, n);
-  const option = analyse(profile, n, true);
+  const { period } = useIncomePeriod();
+  const result = analyse(profile, n, false, period);
+  const option = analyse(profile, n, true, period);
   const changes = option.rows.filter((r) => r.extra);
   const first = result.rows.find((r) => r.shortfall);
   return (
@@ -210,14 +213,15 @@ function Stress({
           ))}
         </div>
       </div>
-      <div className="eyebrow">Monsoon scenario</div>
+      <div className="eyebrow">Income scenario</div>
       <h2>
         What if your
         <br />
         income dips?
       </h2>
+      <PeriodPicker />
       <label htmlFor="dip">
-        June to August{" "}
+        {periodLabel(period, true)}{" "}
         <strong>
           {n ? "−" : ""}
           {n}%
@@ -226,13 +230,13 @@ function Stress({
       <input
         type="range"
         min="0"
-        max="60"
+        max="100"
         step="5"
-        aria-label="Monsoon income reduction"
+        aria-label="Preview income reduction"
         id="dip"
         value={n}
         onChange={(e) => setN(Number(e.target.value))}
-        style={{ "--amount": (n / 60) * 100 + "%" } as React.CSSProperties}
+        style={{ "--amount": n + "%" } as React.CSSProperties}
       />
       <div className="forecast-result" aria-live="polite">
         <strong>
@@ -257,7 +261,9 @@ function Stress({
                 ? "Set aside " +
                   rupees(option.extra) +
                   " more " +
-                  (changes.length === 1 ? "in " + changes[0].month : "by May") +
+                  (changes.length === 1
+                    ? "in " + changes[0].month
+                    : "by " + changes.at(-1)!.month) +
                   (option.totalShortfall
                     ? " to reduce the gap."
                     : " to cover it.")

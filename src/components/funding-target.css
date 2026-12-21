@@ -1,0 +1,209 @@
+.job-page .job-target {
+  margin-top: 20px;
+  padding: 24px 28px;
+}
+.target-head,
+.target-head h2,
+.target-head label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.target-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.target-head h2 {
+  font-size: clamp(19px, 2vw, 24px);
+  letter-spacing: -0.025em;
+}
+.target-head svg {
+  color: #08755e;
+  flex: none;
+}
+.target-head label {
+  display: flex;
+  flex-wrap: wrap;
+}
+.target-head select {
+  width: auto;
+  min-height: 40px;
+  flex: 1;
+}
+.target-body {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.target-chart p,
+.target-fix span {
+  color: #49616a;
+  font-size: 14px;
+  font-weight: 600;
+}
+.target-row {
+  display: grid;
+  grid-template-columns: minmax(122px, 26%) 1fr 58px;
+  align-items: center;
+  gap: 12px;
+  margin: 3px 0;
+  padding: 9px 6px;
+  width: 100%;
+  text-align: left;
+  border-radius: 9px;
+  font-size: 15px;
+}
+.target-row:hover,
+.target-row:focus-visible {
+  background: #eff6f3;
+}
+.target-row strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.target-track {
+  height: 14px;
+  background: #e8eeeb;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.target-track span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.target-fix {
+  background: #ecf6f0;
+  padding: 17px 22px;
+  border-radius: 16px;
+}
+.target-fix strong {
+  display: block;
+  font-size: clamp(24px, 2.5vw, 32px);
+  color: #075b4b;
+  overflow-wrap: anywhere;
+}
+.target-fix p,
+.target-details p,
+.target-chart small {
+  color: #485e69;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.target-fix button {
+  margin-top: 12px;
+  color: #00624f;
+}
+.target-details {
+  margin-top: 18px;
+  border-top: 1px solid #dbe4df;
+}
+.target-details summary {
+  padding-top: 16px;
+  font-weight: 650;
+  color: #076454;
+  cursor: pointer;
+}
+.target-details .button {
+  margin-top: 14px;
+}
+.offline {
+  margin: 0;
+  padding: 3vw;
+  background: #f5f8f6;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.family-sheet {
+  color: #14364b;
+  max-width: 700px;
+  margin: 20px auto;
+  padding: clamp(12px, 3vw, 28px);
+  border: 1px solid #ccdcd5;
+  border-top: 5px solid #08755e;
+  border-radius: 14px;
+  background: white;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.family-sheet h3 {
+  font-size: 1.4em;
+  margin: 12px 0;
+}
+.family-sheet b,
+.family-sheet h4 {
+  color: #076454;
+}
+.family-sheet h4,
+.family-sheet p {
+  margin: 10px 0;
+}
+.family-sheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.family-sheet th,
+.family-sheet td {
+  padding: 8px 4px;
+  text-align: left;
+  border-bottom: 1px solid #d8e6df;
+}
+.family-sheet th {
+  background: #ebf5ef;
+}
+.family-sheet ol {
+  padding-left: 20px;
+  margin-bottom: 16px;
+}
+.family-sheet li {
+  margin: 6px 0;
+}
+@media (max-width: 800px) {
+  .job-page .job-target {
+    padding: 18px;
+  }
+  .target-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .target-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .target-track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 10px;
+  }
+  .target-fix {
+    padding: 14px;
+  }
+  .family-sheet {
+    font-size: 14px;
+  }
+}
+@media print {
+  .offline {
+    background: white;
+    padding: 0;
+  }
+  .family-sheet {
+    margin: 0;
+    border: 0;
+  }
+}
+
+.target-fix label {
+  margin-top: 10px;
+}
+.target-fix input[type="range"] {
+  accent-color: #08755e;
+  padding: 0;
+  min-height: 24px;
+  cursor: pointer;
+}

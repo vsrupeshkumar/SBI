@@ -48,7 +48,7 @@ def money(n):
 
 premium = data["premium"]
 shock = data["shock"]
-scenario = f"{shock}% income dip in Jun–Aug" if shock else "Baseline forecast"
+scenario = f"{shock}% income dip in {data['period']}" if shock else "Baseline forecast"
 case = "Adjusted savings" if plan["extra"] else "Original savings"
 box(0, 0, W, 5, "#ec922f")
 write(34, 38, "Saath", 21, navy, True)

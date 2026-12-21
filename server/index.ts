@@ -1,3 +1,4 @@
+import { validPeriod, defaultPeriod } from "../src/domain.js";
 import { planPdf } from "./pdf.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
@@ -89,7 +90,20 @@ app.put("/api/household", (req, res) => {
 });
 app.get("/api/report", async (req, res) => {
   const shock = Number(req.query.shock || 0);
-  if (!Number.isFinite(shock) || shock < 0 || shock > 100) {
+  const readMonth = (key: "start" | "end") => {
+    const value = req.query[key];
+    if (value === undefined) return defaultPeriod[key];
+    return typeof value === "string" && /^\d{1,2}$/.test(value)
+      ? Number(value)
+      : NaN;
+  };
+  const period = { start: readMonth("start"), end: readMonth("end") };
+  if (
+    !validPeriod(period) ||
+    !Number.isFinite(shock) ||
+    shock < 0 ||
+    shock > 100
+  ) {
     res.status(400).json({ error: "Invalid scenario" });
     return;
   }
@@ -106,14 +120,14 @@ app.get("/api/report", async (req, res) => {
   }
   const prepare = req.query.prepare === "1";
   if (req.query.format === "pdf") {
-    const pdf = await planPdf(profile, shock, prepare);
+    const pdf = await planPdf(profile, shock, prepare, period);
     res.type("application/pdf").attachment("saath-family-plan.pdf").send(pdf);
     return;
   }
   res
     .type("text/plain")
     .attachment("saath-family-plan.txt")
-    .send(report(profile, shock, prepare));
+    .send(report(profile, shock, prepare, period));
 });
 app.get("/api/research", (_req, res) =>
   res.download(resolve("docs/RESEARCH.md"), "saath-research.md"),
@@ -128,6 +142,12 @@ if (process.env.NODE_ENV === "production") {
   app.use(express.static(resolve("dist")));
   app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
 } else {
+  app.get("/Saath-guide.html", (_req, res) =>
+    res.sendFile(resolve("dist/Saath-guide.html")),
+  );
+  app.get("/Saath-offline.html", (_req, res) =>
+    res.sendFile(resolve("dist/Saath-offline.html")),
+  );
   const { createServer } = await import("vite");
   const vite = await createServer({
     server: { middlewareMode: true },

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { analyse } from "../src/domain";
 
@@ -210,7 +211,7 @@ test("Cash flow and monsoon controls carry the scenario into the calendar", asyn
   await expect(
     page.getByRole("button", { name: /Nov: reserve/ }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page.getByLabel("Monsoon income reduction").press("ArrowRight");
+  await page.getByLabel("Preview income reduction").press("ArrowRight");
   await page.getByText("Explore scenario").click();
   await expect(page.locator("#shock")).toHaveValue("45");
   await expect(page.getByText(/first shortfall is in Aug/)).toBeVisible();
@@ -597,7 +598,10 @@ test("the new home page compares cover periods privately, shows uncertainty and 
   await expect(result).toContainText("₹1,64,000");
   await page.getByRole("button", { name: "Current job", exact: true }).click();
   await expect(result).toContainText("24 of 24 months");
-  await page.getByLabel("First day covered at new job").fill("2027-06-01");
+  const year = (
+    await page.getByLabel("Last day covered at current job").inputValue()
+  ).slice(0, 4);
+  await page.getByLabel("First day covered at new job").fill(year + "-06-01");
   await expect(page.getByText("No gap in dates")).toBeVisible();
   await expect(page.getByRole("button", { name: "Between jobs" })).toHaveCount(
     0,
@@ -710,7 +714,274 @@ test("two-slide pitch switches with the keyboard and launches the simulation", a
     "Does your life cover",
   );
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator("article:visible")).toContainText("four months");
+  await expect(page.locator(".live-pitch article")).toContainText(
+    "4 of 24 months",
+  );
+  await page.getByRole("dialog").getByRole("slider").fill("20000");
+  await expect(page.locator(".live-pitch article")).toContainText(
+    "6 of 24 months",
+  );
   await page.getByText("Open Saath").click();
+  await expect(page.locator(".job-runway")).toContainText("6 of 24");
   await expect(page.locator(".job-results")).toBeVisible();
+});
+
+test("claim timing exposes temporary gaps, keeps drafts separate and resets on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/#switch");
+  const wait = page.getByLabel("Work cover wait");
+  const runway = page.locator(".job-runway");
+  await page.getByRole("button", { name: "Current job", exact: true }).click();
+  await wait.selectOption("6");
+  await expect(runway).toContainText("4 of 24");
+  await expect(page.locator(".job-gap")).toContainText("₹20,000");
+  await expect(page.locator(".job-gap")).toContainText(
+    "remaining shortfall is ₹0",
+  );
+  await page.getByText("Check month by month").click();
+  await expect(page.locator(".job-ledger tbody tr").nth(6)).toContainText(
+    "₹1,70,000",
+  );
+  await page.getByRole("button", { name: "हिन्दी" }).click();
+  await expect(page.locator(".job-gap")).toContainText("महीने 5");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await page.getByRole("button", { name: "English" }).click();
+  await page.getByRole("button", { name: "My numbers" }).click();
+  await expect(wait).toHaveValue("0");
+  await page.getByRole("button", { name: "Asha’s example" }).click();
+  await expect(wait).toHaveValue("6");
+  await page.getByLabel("Personal life cover").fill("200000");
+  await page.getByLabel("Personal cover wait").selectOption("5");
+  await expect(page.locator(".job-gap")).toContainText("₹10,000");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(wait).toHaveValue("0");
+  await expect(page.getByLabel("Personal cover wait")).toHaveValue("0");
+});
+
+test("family target, ledger and offline card reflect partial cash without mutating savings", async ({
+  page,
+  context,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/#switch");
+  const panel = page.locator(".job-target");
+  const rows = panel.locator(".target-row strong");
+  await expect(rows).toHaveText(["6 / 6", "4 / 6", "6 / 6"]);
+  await panel.getByText("Try the extra savings").click();
+  await expect(rows).toHaveText(["6 / 6", "6 / 6", "6 / 6"]);
+  await panel.getByRole("slider").fill("10000");
+  await expect(rows.nth(1)).toHaveText("5 / 6");
+  await expect(page.getByLabel("Available family savings")).toHaveValue(
+    "40000",
+  );
+  await panel.locator(".target-details > summary").click();
+  await expect(page.locator(".job-runway")).toContainText("5 of 24");
+  const pending = page.waitForEvent("download");
+  await panel.getByText("Download family card").click();
+  const path = testInfo.outputPath("family.html");
+  await (await pending).saveAs(path);
+  await panel.getByLabel("Expense target").selectOption("24");
+  await expect(panel.locator(".target-fix strong")).toHaveText("₹1,64,000");
+  const year = (
+    await page.getByLabel("Last day covered at current job").inputValue()
+  ).slice(0, 4);
+  await page.getByLabel("First day covered at new job").fill(year + "-06-01");
+  await expect(rows).toHaveCount(2);
+  await expect(panel.locator(".target-fix strong")).toHaveText("₹0");
+  await page.getByLabel("First day covered at new job").fill("");
+  await expect(rows).toHaveCount(3);
+  await page.getByRole("button", { name: "हिन्दी" }).click();
+  await expect(panel).toContainText("परिवार की कार्ययोजना");
+  expect(await panel.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(
+    true,
+  );
+  await context.setOffline(true);
+  await page.goto("about:blank");
+  await page.setContent(readFileSync(path, "utf8"));
+  await expect(page.locator("article")).toContainText("₹40,000");
+  await expect(page.locator("tbody tr").nth(1)).toContainText("Month 6");
+  await expect(page.locator("tbody tr").nth(1)).toContainText("₹10,000");
+  await expect(page.locator("article")).toContainText(
+    "Hypothetical savings preview",
+  );
+  await expect(page.locator("script,link,img,input")).toHaveCount(0);
+});
+
+test("personal bills, dates, drafts and live pitch stay in sync", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/#switch");
+  await page.getByRole("button", { name: "My numbers" }).click();
+  await page.getByLabel("Last day covered at current job").fill("2030-02-12");
+  await page.getByRole("button", { name: "Ask HR" }).click();
+  await expect(page.getByLabel("Message to HR")).toHaveValue(/12 Feb 2030/);
+  await page.keyboard.press("Escape");
+  await page.getByText("Add an expense").click();
+  await page.getByLabel("Expense name").fill("School fees");
+  await page.getByLabel("Start month").selectOption("3");
+  await page.getByLabel("Monthly amount").fill("9000");
+  await expect(page.locator(".job-runway")).toContainText("2 of 3");
+  await expect(page.locator(".target-fix strong")).toHaveText("₹9,000");
+  await page.getByText("Present this scenario").click();
+  await expect(page.getByRole("dialog")).toContainText("₹9,000");
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("dialog").getByRole("slider").fill("9000");
+  await expect(page.getByRole("dialog")).toContainText("3 of 3");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".job-runway")).toContainText("3 of 3");
+  await page.locator(".target-details > summary").click();
+  await expect(page.locator(".family-sheet")).toContainText("School fees");
+  await page.getByText("Remove expense").click();
+  await expect(page.locator(".job-target")).toHaveCount(0);
+});
+
+test("a custom income period drives the chart, planner, calendar and validated export", async ({
+  page,
+}) => {
+  await page.goto("/#overview");
+  await page.getByLabel("Income drop start").selectOption("0");
+  await page.getByLabel("Income drop end").selectOption("1");
+  await page.getByLabel("Preview income reduction").fill("100");
+  await expect(
+    page.getByRole("button", { name: /Jan: income/ }),
+  ).toHaveAttribute("aria-label", /scenario ₹0/);
+  await page.getByText("Explore scenario").click();
+  await expect(page.locator("#month-Jan")).toContainText("Income dip");
+  await expect(page.locator("#month-Mar")).not.toContainText("Income dip");
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  await expect(page.locator(".calendar-tools")).toContainText("Jan–Feb");
+  await page.getByRole("button", { name: "Export plan" }).click();
+  const wait = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Download text file/ }).click();
+  const txt = readFileSync(await (await wait).path(), "utf8");
+  expect(txt).toContain("January–February income reduction: 100%");
+  expect(txt).toContain("Jan | 0 |");
+  expect(txt).toContain("Mar | 42000 |");
+  for (const query of [
+    "start=1&end=0",
+    "start=-2",
+    "end=12",
+    "start=1.5",
+    "start=2&start=5",
+  ])
+    expect((await page.request.get("/api/report?" + query)).status()).toBe(400);
+});
+
+test("comparison opens the chosen period and the balance graph follows bills and benefit receipts", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Work cover wait").selectOption("6");
+  await page.getByRole("button", { name: /Inspect Current job/ }).click();
+  const graph = page.locator(".balance-explorer");
+  await expect(graph).toContainText("Month 5");
+  await expect(graph.locator(".balance-heading b")).toHaveText("-₹10,000");
+  await graph.getByRole("button", { name: "Next bill month" }).click();
+  await expect(graph).toContainText("Month 6");
+  await graph.getByRole("slider").press("ArrowRight");
+  await expect(graph).toContainText("Month 7");
+  await expect(graph.locator(".balance-values b")).toHaveText([
+    "-₹20,000",
+    "₹2,00,000",
+    "₹10,000",
+  ]);
+  await expect(graph.locator(".balance-heading b")).toHaveText("₹1,70,000");
+  await page.getByLabel("Available family savings").fill("50000");
+  await expect(graph.locator(".balance-heading b")).toHaveText("₹1,80,000");
+  await page.getByRole("button", { name: /Inspect Between jobs/ }).click();
+  await expect(graph).toContainText("Month 6");
+  await expect(graph.locator(".balance-values b").nth(1)).toHaveText("₹0");
+});
+
+test("editable scenario round-trips without a network and omits the other draft", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Available family savings").fill("912345678");
+  await page.getByRole("button", { name: "My numbers" }).click();
+  await page.getByLabel("Home expenses per month").fill("8000");
+  await page.getByLabel("Available family savings").fill("32000");
+  await page.getByText("Add an expense").click();
+  const name = "Tuition </script><i> ₹ $&";
+  await page.getByLabel("Expense name").fill(name);
+  await page.getByLabel("Expense target").selectOption("9");
+  await page.getByText("Try the extra savings").click();
+  await page.locator(".job-target").getByRole("slider").fill("8000");
+  await page.getByRole("button", { name: "New job", exact: true }).click();
+  async function save() {
+    await page.locator(".target-details > summary").click();
+    const download = page.waitForEvent("download");
+    await page.getByText("Save editable copy").click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("Saath-scenario.html");
+    return readFileSync(await file.path(), "utf8");
+  }
+  const copy = await save();
+  expect(copy).not.toContain("912345678");
+  expect(copy).not.toContain(name);
+  await context.setOffline(true);
+  const local = await context.newPage();
+  await local.setContent(copy);
+  await expect(local.getByLabel("Expense name")).toHaveValue(name);
+  await expect(local.getByLabel("Expense target")).toHaveValue("9");
+  await expect(
+    local.getByRole("button", { name: "New job", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(local.locator(".job-runway")).toContainText("5 of 24");
+  await local.getByLabel("Available family savings").fill("64000");
+  await expect(local.locator(".job-runway")).toContainText("8 of 24");
+  await local.getByLabel("Expense name").fill("Books");
+  await local.locator(".target-details > summary").click();
+  const next = local.waitForEvent("download");
+  await local.getByText("Save editable copy").click();
+  const saved = readFileSync(await (await next).path(), "utf8");
+  expect(saved).not.toContain("Tuition");
+  const reopened = await context.newPage();
+  await reopened.setContent(saved);
+  await expect(reopened.getByLabel("Expense name")).toHaveValue("Books");
+  await expect(reopened.locator(".job-runway")).toContainText("8 of 24");
+});
+
+test("edited HR questions stay separate and the mobile result is usable in Hindi", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/#switch");
+  await page.getByRole("button", { name: "Ask HR" }).click();
+  const draft = page.getByLabel("Message to HR");
+  await draft.fill("Please check my cover date.");
+  await page.getByRole("button", { name: "New employer" }).click();
+  await expect(draft).toHaveValue(/waiting period/);
+  await draft.fill("");
+  await expect(
+    page.getByRole("button", { name: "Copy message" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Current employer" }).click();
+  await expect(draft).toHaveValue("Please check my cover date.");
+  await page.getByText("Restore draft").click();
+  await expect(draft).toHaveValue(/last day/);
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Home expense duration").selectOption("120");
+  await page.getByLabel("Home expenses per month").fill("999999999");
+  await page.getByRole("button", { name: "हिन्दी" }).click();
+  await page.locator(".balance-plot input").fill("120");
+  await expect(page.locator(".balance-heading strong")).toHaveText("महीना 120");
+  for (const key of [
+    ".balance-explorer",
+    ".job-target",
+    ".job-results",
+    ".job-edit",
+  ]) {
+    const section = page.locator(key);
+    expect(
+      await section.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+      key,
+    ).toBe(true);
+  }
 });

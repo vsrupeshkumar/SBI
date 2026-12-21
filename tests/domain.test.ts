@@ -562,3 +562,197 @@ test("next debit protects essentials and counts only new income before the debit
   assert.equal(checkNextDebit({ ...v, pay: v.today }), null);
   assert.equal(checkNextDebit({ ...v, premium: "0" }), null);
 });
+
+test("a delayed claim can clear arrears but cannot undo a missed bill", async () => {
+  const { compareJobs, firstJobExample, familyRunway } =
+    await import("../src/transition.ts");
+  const { before, between } = compareJobs({ ...firstJobExample, workWait: 6 })!;
+  assert.equal(before.funded, 4);
+  assert.equal(before.immediateFunded, 24);
+  assert.equal(before.peakGap, 20000);
+  assert.equal(before.peakMonth, 6);
+  assert.equal(before.shortfall, 0);
+  assert.deepEqual(before.ledger[6], {
+    received: 200000,
+    due: 10000,
+    left: 170000,
+  });
+  assert.equal(between.peakGap, 164000);
+  assert.equal(between.ledger[6].received, 0);
+  for (const wait of [-1, 0.5, 121, NaN, Infinity]) {
+    assert.throws(() => familyRunway([], 0, 0, 0, { workWait: wait }));
+    assert.throws(() => familyRunway([], 0, 0, 0, { personalWait: wait }));
+  }
+});
+
+test("minimum cash matches an exhaustive savings search with independent claim dates", async () => {
+  const { familyRunway } = await import("../src/transition.ts");
+  const costs = [
+    { monthly: 3, months: 4 },
+    { monthly: 2, months: 2 },
+  ];
+  for (let personalWait = 0; personalWait <= 5; personalWait++)
+    for (let workWait = 0; workWait <= 5; workWait++)
+      for (let savings = 0; savings <= 16; savings++)
+        for (const work of [0, 6, 12]) {
+          const r = familyRunway(costs, savings, 5, work, {
+            personalWait,
+            workWait,
+          });
+          // Independent cumulative bill totals and trial top-ups, no running balance.
+          const bills = [5, 10, 13, 16];
+          const firstMiss = (extra: number) =>
+            bills.findIndex(
+              (cost, i) =>
+                cost >
+                savings +
+                  extra +
+                  (i >= personalWait ? 5 : 0) +
+                  (i >= workWait ? work : 0),
+            );
+          let minimum = 0;
+          while (minimum <= 16 && firstMiss(minimum) !== -1) minimum++;
+          assert.equal(r.peakGap, minimum);
+          assert.equal(r.funded, firstMiss(0) === -1 ? 4 : firstMiss(0));
+          assert.equal(r.shortfall, Math.max(0, 16 - savings - 5 - work));
+          assert.ok(r.peakGap >= r.shortfall);
+        }
+});
+
+test("a single reserve meets the selected target in every applicable job period", async () => {
+  const { compareJobs, coverBreak, firstJobExample, fundingTarget } =
+    await import("../src/transition.ts");
+  const sample = compareJobs(firstJobExample)!;
+  const joined = coverBreak(firstJobExample.last, "2027-06-01");
+  assert.equal(fundingTarget(sample, joined, 6).extra, 0);
+  assert.equal(fundingTarget(sample, null, 6).extra, 20000);
+  assert.equal(fundingTarget(sample, null, 24).extra, 164000);
+  for (const bad of [0, -1, 1.5, 25, NaN])
+    assert.throws(() => fundingTarget(sample, null, bad));
+  for (const workWait of [0, 4, 6, 12])
+    for (const personalWait of [0, 5, 12])
+      for (const first of ["", "2027-05-25", "2027-06-01", "2027-06-15"])
+        for (let months = 1; months <= 24; months++) {
+          const v = {
+            ...firstJobExample,
+            first,
+            workWait,
+            personalWait,
+            personal: "25000",
+            next: "32000",
+          };
+          const range = coverBreak(v.last, first);
+          const target = fundingTarget(compareJobs(v)!, range, months);
+          const stages =
+            first === "" || first === "2027-06-15"
+              ? (["before", "between", "after"] as const)
+              : (["before", "after"] as const);
+          assert.deepEqual(
+            target.rows.map((r) => r.stage),
+            stages,
+          );
+          const works = (add: number) => {
+            const revised = compareJobs({
+              ...v,
+              savings: String(Number(v.savings) + add),
+            })!;
+            return stages.every((s) => revised[s].funded >= months);
+          };
+          assert.ok(works(target.extra));
+          if (target.extra) assert.ok(!works(target.extra - 1));
+        }
+});
+
+test("live dates roll over in India and a delayed one-time bill affects exactly its month", async () => {
+  const { upcomingExample, indiaToday, compareJobs, ownValues } =
+    await import("../src/transition.ts");
+  assert.equal(indiaToday(new Date("2031-05-31T18:30:00Z")), "2031-06-01");
+  assert.equal(upcomingExample("2031-05-31").last, "2031-05-31");
+  assert.equal(upcomingExample("2031-06-01").first, "2032-06-15");
+  const v = {
+    ...ownValues,
+    bills: [
+      { name: "Fees", amount: "9000", start: 3, months: 1 },
+      { name: "Rent", amount: "3000", start: 2, months: 3 },
+    ],
+  };
+  const plan = compareJobs(v, 6000)!.between;
+  assert.deepEqual(
+    plan.ledger.map((b) => b.due),
+    [0, 3000, 12000, 3000],
+  );
+  assert.equal(plan.funded, 2);
+  assert.equal(plan.peakGap, 12000);
+  assert.equal(
+    compareJobs({ ...v, bills: [{ ...v.bills[0], amount: "-1" }] }),
+    null,
+  );
+  assert.throws(() =>
+    compareJobs({ ...v, bills: [{ ...v.bills[0], start: 0 }] }),
+  );
+  assert.equal(compareJobs(v)!.between.resources, 0);
+});
+
+test("every valid income period applies only to selected months and adjustments precede it", () => {
+  for (let start = 0; start < 12; start++)
+    for (let end = start; end < 12; end++) {
+      const period = { start, end };
+      const base = analyse(exampleProfile, 100, false, period);
+      const adjusted = analyse(exampleProfile, 100, true, period);
+      assert.ok(adjusted.totalShortfall <= base.totalShortfall);
+      adjusted.rows.forEach((row, i) => {
+        assert.equal(
+          row.income,
+          i >= start && i <= end ? 0 : exampleProfile.income[i],
+        );
+        if (i >= start) assert.equal(row.extra, 0);
+      });
+    }
+  assert.throws(() => analyse(exampleProfile, 50, true, { start: 4, end: 3 }));
+  assert.match(
+    report(exampleProfile, 100, false, { start: 0, end: 1 }),
+    /January–February income reduction: 100%/,
+  );
+});
+
+import {
+  languages,
+  normalizeDigits,
+  savingsPath,
+  isLanguage,
+} from "../src/guide";
+import guideStrings from "../src/guide-strings.json" with { type: "json" };
+
+test("every guide language has a complete catalogue and native digit input", () => {
+  assert.deepEqual(Object.keys(guideStrings), Object.keys(languages));
+  for (const [code, pack] of Object.entries(guideStrings)) {
+    assert.ok(isLanguage(code));
+    assert.deepEqual(Object.keys(pack), Object.keys(guideStrings.en));
+    for (const text of Object.values(pack)) assert.ok(text.trim());
+  }
+  assert.equal(isLanguage("constructor"), false);
+  assert.equal(normalizeDigits("०১੨૩୪௫౬೭൮۹٠"), "01234567890");
+  assert.equal(normalizeDigits("-૧.૫"), "-1.5");
+});
+test("monthly savings count actual deposit dates through the last covered day", () => {
+  assert.deepEqual(savingsPath(100, 30, "2028-02-29", "2028-01-31"), {
+    required: 4,
+    deposits: 1,
+    remaining: 70,
+  });
+  assert.equal(savingsPath(100, 30, "2028-02-28", "2028-01-31").deposits, 0);
+  assert.equal(savingsPath(100, 30, "2028-03-30", "2028-01-31").deposits, 1);
+  assert.equal(savingsPath(100, 30, "2027-02-28", "2027-01-31").deposits, 1);
+  assert.deepEqual(savingsPath(100, 0, "", "2027-01-01"), {
+    required: null,
+    deposits: null,
+    remaining: null,
+  });
+  assert.deepEqual(savingsPath(0, 0, "2026-01-01", "2027-01-01"), {
+    required: 0,
+    deposits: 0,
+    remaining: 0,
+  });
+  assert.equal(savingsPath(100, 30, "2027-05-01", "2027-01-01").remaining, 0);
+  assert.throws(() => savingsPath(100, -1, "", "2027-01-01"));
+});

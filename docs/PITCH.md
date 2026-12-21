@@ -1,5 +1,7 @@
 # Saath — two-slide pitch content
 
+The following script rehearses the default example. For a live presentation, select **Present this scenario** after editing the calculator. The two screens read the current dates, bills, cover, payout waits and savings. Use the arrow keys to change screens and the slider on screen two to test extra cash. **Open Saath** returns to the same figures. Only use personal inputs you intend to show to the audience.
+
 ## Slide 1 — You’re changing jobs. Does your life cover come with you?
 
 Meet Asha, a fictional 23-year-old who sends home ₹10,000 each month. Her employer’s group life cover includes 31 May. The next company’s starts on 15 June. Her family still relies on her for groceries and her sister’s education during those fourteen days.

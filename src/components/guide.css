@@ -1,0 +1,324 @@
+.language-picker,
+.guide-launch,
+.g-header,
+.g-tools,
+.g-tools label,
+.g-modes,
+.g-metric,
+.g-link,
+.g-bottom,
+.g-money {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.language-picker {
+  background: white;
+  border: 1px solid #cadad5;
+  border-radius: 12px;
+  padding-inline: 12px;
+  color: var(--teal);
+  min-width: 0;
+  max-width: 100%;
+}
+.language-picker select {
+  font:
+    600 14px DM,
+    Deva,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+  border: none;
+  min-height: 44px;
+  min-width: 0;
+  cursor: pointer;
+}
+.guide-launch {
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.guide-launch small {
+  color: var(--text);
+}
+.saath-guide {
+  min-height: 100vh;
+  letter-spacing: normal;
+  background:
+    radial-gradient(ellipse at 90% 10%, #fcebd2, transparent 50%),
+    linear-gradient(140deg, #e2efe9, #faf9f4);
+  padding: 22px 14px 60px;
+  font-family: DM, Deva, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.g-wrap {
+  max-width: 718px;
+  margin: auto;
+}
+.g-header,
+.g-tools,
+.g-metric {
+  justify-content: space-between;
+}
+.g-header,
+.g-tools,
+.g-bottom {
+  flex-wrap: wrap;
+}
+.g-tools {
+  font-size: 14px;
+  color: var(--teal);
+  margin: 12px 0 18px;
+}
+.g-tools input {
+  accent-color: var(--teal);
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.g-card {
+  background: white;
+  box-shadow: 0 14px 52px #173d3610;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #d9e3db;
+}
+.g-banner {
+  padding: 26px 5%;
+  background:
+    linear-gradient(90deg, #103f3e 10%, #12433fe6 48%, #103e3b35),
+    url("/munnar.webp") center 53% / cover;
+  color: white;
+}
+.g-modes {
+  border-radius: 14px;
+  background: #0b302fd9;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+}
+.g-modes button {
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+.g-modes [aria-pressed="true"] {
+  background: #f4f8e8;
+  color: #0e5046;
+}
+.saath-guide h1 {
+  font:
+    600 clamp(26px, 5vw, 38px)/1.35 DM,
+    Deva,
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  margin-top: 20px;
+  color: white;
+  outline: none;
+}
+.g-word {
+  display: block;
+  line-height: 1.45;
+}
+.g-word small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.87;
+  font-weight: 450;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.g-banner h1 small {
+  font-size: 16px;
+}
+.g-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #f7faf9;
+  border-bottom: 1px solid var(--border);
+}
+.g-steps button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  padding: 16px 5px;
+  border-bottom: 3px solid transparent;
+}
+.g-steps b {
+  display: grid;
+  place-items: center;
+  background: #e1ede7;
+  color: #106652;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.g-steps [aria-current] {
+  background: #e3f2eb;
+  border-color: var(--teal);
+  color: #085846;
+}
+.g-steps [aria-current] b {
+  color: white;
+  background: var(--teal);
+}
+.g-content {
+  display: grid;
+  padding: 5%;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.g-content h2 {
+  font:
+    650 20px/1.4 DM,
+    Deva,
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+}
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+.g-grid.bill {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.g-content label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.g-content input,
+.g-content select,
+.g-money {
+  border: 1px solid #bbcfc9;
+  border-radius: 11px;
+  background: #fcfefc;
+  color: var(--ink);
+  font:
+    500 16px DM,
+    Deva,
+    system-ui,
+    sans-serif;
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+}
+.g-money input {
+  border: 0;
+  padding: 0;
+  min-height: 46px;
+}
+.g-money:focus-within {
+  outline: 2px solid var(--teal);
+}
+.g-money input:focus {
+  outline: none;
+}
+.g-money:has([aria-invalid="true"]) {
+  border-color: #bc472c;
+}
+.g-content p {
+  font-size: 15px;
+  color: #4f636b;
+}
+.g-content .g-error {
+  color: #a13717;
+}
+.g-link {
+  color: var(--teal);
+  justify-self: start;
+}
+.g-result,
+.g-projection,
+.g-extra {
+  background: #edf6f1;
+  padding: 18px;
+  border-radius: 14px;
+  color: #105f50;
+}
+.g-result strong {
+  font-size: 26px;
+}
+.g-metric strong {
+  font-variant-numeric: tabular-nums;
+}
+.g-metric {
+  flex-wrap: wrap;
+}
+.g-projection,
+.g-stage {
+  display: grid;
+  gap: 8px;
+}
+.g-stage progress {
+  width: 100%;
+  height: 11px;
+  accent-color: var(--teal);
+}
+.g-stage .g-metric:last-child {
+  font-size: 14px;
+  color: var(--text);
+}
+.g-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.g-bottom .button {
+  margin-inline-start: auto;
+  height: auto;
+  white-space: normal;
+  padding: 12px 20px;
+  line-height: 1.5;
+}
+.saath-guide[dir="rtl"] .g-bottom svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 570px) {
+  .saath-guide {
+    padding: 14px 9px 40px;
+  }
+  .g-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g-steps button,
+  .g-steps small {
+    font-size: 12px;
+  }
+  .g-banner {
+    padding: 18px 5%;
+  }
+  .g-card {
+    border-radius: 18px;
+  }
+  .g-modes button {
+    padding: 8px;
+  }
+  .g-content {
+    gap: 16px;
+  }
+  .g-tools {
+    font-size: 13px;
+  }
+  .g-header .brand {
+    font-size: 23px;
+  }
+  .g-header .language-picker {
+    max-width: 60%;
+  }
+  .g-result strong {
+    font-size: 22px;
+  }
+  .g-bottom .button {
+    padding: 10px 14px;
+  }
+}

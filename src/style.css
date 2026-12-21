@@ -2078,3 +2078,32 @@ body:has(dialog[open]) {
 .primary:hover svg {
   transform: translateX(3px);
 }
+.app .period-picker {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.app .stress .period-picker label {
+  color: white;
+}
+.app .period-picker label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  margin: 0;
+  flex: 1;
+  min-width: 85px;
+  color: inherit;
+}
+.app .period-picker select {
+  min-height: 38px;
+  background: #fff;
+  color: #102941;
+  border: 1px solid #b4cac4;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  border-radius: 9px;
+}

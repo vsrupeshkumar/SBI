@@ -1,3 +1,5 @@
+import { useIncomePeriod } from "./IncomePeriod";
+import { periodLabel } from "../domain";
 import { useRef, useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -48,6 +50,7 @@ export function SavingsCalendar({
   edit: () => void;
 }) {
   const [show, setShow] = useState(false);
+  const { period } = useIncomePeriod();
   const current = plan.rows[month];
   const peak = Math.max(1, ...plan.rows.map((r) => r.contribution));
   const opening = month ? plan.rows[month - 1].reserve : profile.reserve;
@@ -68,7 +71,9 @@ export function SavingsCalendar({
           <span className="eyebrow">
             {shock
               ? shock +
-                "% monsoon dip · " +
+                "% dip in " +
+                periodLabel(period) +
+                " · " +
                 (plan.extra ? "Adjusted savings" : "Original savings")
               : "Baseline forecast · January to December"}
           </span>
@@ -156,7 +161,8 @@ export function SavingsCalendar({
                 ? rupees(current.shortfall) +
                   " left to fund. Review the shortfall in your planner."
                 : current.extra
-                  ? rupees(current.extra) + " extra to prepare for the monsoon."
+                  ? rupees(current.extra) +
+                    " extra to prepare for the income drop."
                   : current.contribution === profile.premium
                     ? "This month’s savings cover the premium in full."
                     : current.contribution > profile.premium

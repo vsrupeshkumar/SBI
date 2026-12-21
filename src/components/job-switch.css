@@ -725,3 +725,88 @@
     grid-row: 2;
   }
 }
+.job-gap {
+  border-left: 3px solid #ffbc73;
+  padding-left: 14px;
+}
+.job-gap strong,
+.job-ledger .negative {
+  color: #ffcc88;
+}
+.job-gap p {
+  margin-top: 5px;
+}
+.job-ledger {
+  margin-top: 16px;
+  border-top: 1px solid #ffffff30;
+  font-size: 14px;
+}
+.job-ledger summary {
+  cursor: pointer;
+  padding: 14px 0;
+  color: #ffdaaa;
+  font-weight: 650;
+}
+.job-ledger > div {
+  overflow: auto;
+  max-height: 270px;
+  margin-top: 12px;
+  background: #0a243c;
+  border-radius: 10px;
+}
+.job-ledger table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: white;
+  font-size: 13px;
+}
+.job-ledger th,
+.job-ledger td {
+  padding: 8px 6px;
+  white-space: nowrap;
+  border-bottom: 1px solid #ffffff25;
+  text-align: right;
+}
+.job-ledger thead th {
+  position: sticky;
+  top: 0;
+  background: #1c4357;
+  color: #e3edf1;
+}
+.additional-bill {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 14px;
+  margin: 18px 0 0;
+  align-items: end;
+}
+.additional-bill legend {
+  font-weight: 650;
+  font-size: 14px;
+  padding: 0 5px;
+}
+.additional-bill button {
+  grid-column: 1/-1;
+  justify-self: start;
+}
+.job-page .add-bill,
+.job-page .open-pitch {
+  display: flex;
+  margin-top: 15px;
+  color: #096551;
+}
+.job-bars {
+  gap: clamp(1px, 0.23vw, 3px);
+}
+.family-sheet details {
+  margin: 12px 0;
+}
+.family-sheet summary {
+  cursor: pointer;
+}

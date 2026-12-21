@@ -1,0 +1,119 @@
+.live-pitch {
+  margin: auto;
+  width: min(95vw, 1100px);
+  max-height: 94dvh;
+  padding: clamp(18px, 4vw, 52px);
+  border: none;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fffaf2, #edf6ef);
+  color: var(--ink);
+}
+.live-pitch::backdrop {
+  background: #092136da;
+}
+.pitch-banner,
+.pitch-controls,
+.pitch-chart > div div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pitch-banner b {
+  font-size: 22px;
+  color: #096551;
+}
+.live-pitch article {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 4vw;
+  min-height: clamp(330px, 39vw, 465px);
+  padding: 24px 0;
+}
+.live-pitch h1,
+.live-pitch h2 {
+  font-size: clamp(26px, 3.6vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.live-pitch article p {
+  margin: 18px 0;
+  font-size: clamp(16px, 1.6vw, 21px);
+}
+.live-pitch article strong {
+  color: #08634f;
+  font-size: clamp(17px, 1.7vw, 23px);
+}
+.live-pitch img {
+  width: 100%;
+}
+.pitch-chart {
+  background: #102b48;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: 20px;
+  color: white;
+  min-width: 0;
+}
+.pitch-chart progress {
+  width: 100%;
+  height: 20px;
+  accent-color: #ffc17e;
+  margin: 5px 0 14px;
+}
+.pitch-chart input[type="range"] {
+  accent-color: #ffbf76;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pitch-note {
+  font-size: 14px;
+  color: #40586b;
+}
+.pitch-controls {
+  border-top: 1px solid #cbdad6;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.pitch-controls a {
+  margin-right: auto;
+  color: #076454;
+}
+@media (max-width: 700px) {
+  .live-pitch article {
+    grid-template-columns: 1fr;
+  }
+  .live-pitch img {
+    max-height: 175px;
+    object-fit: contain;
+  }
+  .pitch-controls {
+    gap: 10px;
+  }
+  .pitch-controls button {
+    padding: 8px 10px;
+  }
+}
+@media print {
+  .live-pitch .pitch-controls {
+    display: none;
+  }
+}
+.job-page .pitch-chart input[type="range"] {
+  appearance: auto;
+  accent-color: #ffbf76;
+}
+.pitch-controls {
+  position: sticky;
+  bottom: -18px;
+  background: #f1f7f1;
+  padding: 12px;
+  z-index: 1;
+}
+@media (max-width: 700px) {
+  .pitch-controls {
+    position: static;
+  }
+}

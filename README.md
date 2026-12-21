@@ -8,17 +8,47 @@ Node 24.22 or later is required for built-in SQLite. Install with `npm ci`, then
 
 PDF downloads need Python 3 with ReportLab on the server and the DejaVu Sans and DejaVu Sans Bold TrueType fonts. Install the Python dependencies with `python3 -m pip install -r server/requirements.txt` in an active virtual environment. On Debian or Ubuntu, `fonts-dejavu-core` provides the fonts at `/usr/share/fonts/truetype/dejavu`. The text option is available even if the PDF renderer is unavailable.
 
+## Guided check in 12 languages
+
+Open `/#guide`, select **Start guided check** on the job-switch page or open `dist/Saath-guide.html` after building. English is the initial language. The guide also supports Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and Urdu. **English meanings** adds a second line to the translated questions. Device fonts and native date controls vary. The detailed calculator supports English and Hindi. The household planner and study remain in English.
+
+Try **My numbers**. Enter the last and first days of cover if confirmed. Add family expenses, savings and eligible life benefits. Set each payout delay in whole months. On the last step, change the number of months to protect. The target uses the largest shortfall among the applicable job stages. Missing dates keep a hypothetical period without workplace cover.
+
+Monthly deposits start one calendar month from today in India. A deposit falls on the same day of each month or its last day in shorter months. The final covered day counts. The suggested monthly amount rounds up to whole rupees and is available when at least one deposit fits and the amount fits the input limit. The projection assumes no interest or withdrawals. It never changes current savings.
+
+Only the guide language preference goes into local storage. **Save editable copy** embeds the active draft and language settings in an unencrypted file. Keep it private. The projected schedule updates when the file is reopened on another day. The example and personal inputs are separate.
+
+## Offline demo and family target
+
+After installing dependencies, run `npm run build:offline` to create `dist/Saath-offline.html`. Open it in a browser with JavaScript enabled. It includes the job-switch comparison, payout timing, debit check, HR drafts and family card. External references require connectivity. The normal production build generates both versions. The development server prepares the offline file on startup. Rebuild it after editing the offline components. Run `npm run test:offline` to exercise the standalone HTML with networking disabled.
+
+Choose a target period, compare the job stages and use **Try the extra savings** to test a smaller cash buffer. The presentation, monthly ledger and family card recalculate with the preview and label the hypothetical increase. The original savings input stays unchanged. Keep the downloaded card private. See the [global winner sources, calculation and one-minute demo](docs/GLOBAL-WINNERS.md).
+
+### Inspect a month and keep an editable copy
+
+Select a comparison row to open its monthly balance chart. Use the arrows or drag across the chart to see the opening balance, incoming benefits, bills and closing balance. The chart initially selects the first shortfall or the final funded month. Negative balances include unpaid bills carried forward.
+
+Expand **Prepare an offline family card**. **Download family card** creates a printable, script-free summary. **Save editable copy** creates a standalone HTML calculator containing the active scenario, selected period, language, expense target and hypothetical savings increase. Open that copy in a JavaScript-enabled browser, change the figures and save again. Edits do not overwrite earlier downloads. These files contain unencrypted personal data. Keep them private and only open interactive files you trust.
+
+The editable calculator excludes the other draft, HR messages, premium debit check and household API data. While online, the browser downloads the empty calculator template and adds the scenario locally. A saved calculator can make another copy offline.
+
 ## Job switch check
 
-The root and `/#switch` open an English and Hindi life insurance example. Compare the current job, days between cover periods and the next job. Dates mean the inclusive last and first insured days. Adjacent or overlapping periods remove the hypothetical break. Blank dates show uncertainty. Benefits are hypothetical amounts payable upon death. The illustration assumes full payout and excludes delays and other financial obligations. Each bill runs for the number of months entered. The total counts only months whose full cumulative cost fits within the stated savings and assumed life benefits.
+The root and `/#switch` open an English and Hindi life insurance example. Compare the current job, days between cover periods and the next job. Dates mean the inclusive last and first insured days. Adjacent or overlapping periods remove the hypothetical break. Blank dates show uncertainty. Benefits are hypothetical amounts payable upon death. The illustration assumes full payout and excludes unlisted obligations. Each bill runs for the number of months entered.
+
+Use **Add an expense** for any additional bill. Months are counted from the hypothetical death. Start month 3 and duration 1 mean a single bill in month 3. Expense schedules can extend to month 120. The live example uses the next 31 May and 15 June pair on the Indian calendar. The two HR drafts can be edited separately. Personal drafts include the relevant date when entered. Closing the dialog discards the changes. The comparison uses no insurer feed.
+
+Choose **Current job** and set **Work cover wait** to 6 months. Asha’s ₹40,000 funds four full months. The family needs another ₹20,000 to pay through month 6. In **Check month by month**, month 7 credits ₹2,00,000 before bills and clears the arrears. Switching to **Between jobs** removes the workplace payout altogether.
+
+Personal and workplace waits are independent hypothetical delays of 0–12 full months after death. Both default to immediate payment. A wait of N credits that benefit once before month N+1’s bills. The runway stops at the first missed bill. The largest cumulative deficit gives the minimum extra starting cash to avoid any missed payment. The remaining shortfall counts all assumed payouts, even beyond the last bill. These gaps overlap and must never be added. No penalties or borrowing costs are modeled.
 
 My numbers begins without any sample money. Its inputs remain separate from the household planner and clear on leaving the experience. Ask HR prepares two messages without sending anything. The personal debit check subtracts essentials first, counts only prospective funds clearing strictly before the debit, and directs the user to confirm an already due payment before retrying. Dates for today's check follow Indian Standard Time.
 
-Open `/pitch.html` for the two-screen interactive pitch and `/#pilot` to run a voluntary, randomized comprehension exercise. Both the job change and pilot tools work without household API access. The pilot exports only local results, with no demo responses preloaded. See `docs/PILOT.md` for the protocol and `docs/PITCH.md` for the spoken pitch. The website is a rehearsal aid. The competition specifies a PowerPoint or video for submission.
+Select **Present this scenario** to show the active calculation in the current language. The presentation slider updates the same preview in the calculator. Open `/pitch.html` to start a fresh example in presentation mode and `/#pilot` to run a voluntary, randomized comprehension exercise. Both the job change and pilot tools work without household API access. The pilot exports only local results, with no demo responses preloaded. See `docs/PILOT.md` for the protocol and `docs/PITCH.md` for the spoken pitch. The website is a rehearsal aid. The competition specifies a PowerPoint or video for submission.
 
 ## Try the household sample at /#overview
 
-1. In Overview, move the June–August slider and compare the lines under Income or Reserve.
+1. In Overview, select the income-drop period (June–August by default), move the percentage slider and compare the lines under Income or Reserve.
 2. Select a 40% drop and choose **Explore scenario**. The example has an August shortfall of ₹1,200.
 3. Choose **Preview adjusted plan** to increase April savings from ₹1,914 to ₹3,114. Check August in the calendar and switch back with **Show original plan**.
 4. Choose **Export plan** from the planner to download the selected scenario as a one-page PDF or a detailed text file. Other pages export the baseline. The PDF leaves out the nickname and city. Both formats contain financial information.
@@ -27,7 +57,7 @@ Open `/pitch.html` for the two-screen interactive pitch and `/#pilot` to run a v
 
 - Editable household profile and 12-month income forecast, validated on client and server.
 - Deterministic premium set-aside planning with a 20% disposable-income cap and repair of early funding deficits.
-- June–August income-reduction simulation, unfunded-month reporting and transparent fixed-contribution comparison.
+- Selectable income-reduction simulation from 0% to 100% across any contiguous months in the plan year, unfunded-month reporting and transparent fixed-contribution comparison.
 - Self-reported nominee preparation checklist and a simple family-support estimate.
 - PDF and text downloads generated from the saved profile and the selected scenario. Stale revisions are rejected.
 - SQLite persistence with isolated opaque browser sessions, hashed session identifiers, HttpOnly/SameSite cookies, request verification and optimistic revision checks.
@@ -60,9 +90,9 @@ The initial profile is explicitly labelled an illustrative family. Saving the ho
 
 Capacity in month i = floor(max(0, income_i − household expenses) × 0.20). The annual contribution target is the smaller of annual premiums and aggregate capacity. Start with proportional contributions, then shift later contributions into earlier spare capacity whenever a premium prefix would otherwise be unfunded. Annual contribution totals and monthly capacity limits remain unchanged. This is a deterministic planning heuristic, not financial advice or an actuarial model.
 
-Stress testing keeps the baseline plan, reduces June–August income, and caps contributions by the reduced capacity. Opening earmarked reserve plus that month's contribution funds the premium; any shortfall is explicitly recorded. It is never silently treated as paid or cleared by a later surplus. Actual payment order/dates and policy grace periods are not modelled. No interest, inflation, tax or investment assumptions are applied. Deficits in household expenses themselves are outside the model.
+Stress testing keeps the baseline plan, reduces income for the selected months, and caps contributions by the reduced capacity. Opening earmarked reserve plus that month's contribution funds the premium; any shortfall is explicitly recorded. It is never silently treated as paid or cleared by a later surplus. Actual payment order/dates and policy grace periods are not modelled. No interest, inflation, tax or investment assumptions are applied. Deficits in household expenses themselves are outside the model.
 
-The optional pre-monsoon adjustment allocates extra savings from January to May, using months with the most unused capacity first. It never goes beyond a shortfall, the monthly limit, or the annual premium target. Any residual gap stays visible. Previewing or exporting the adjustment does not change household inputs. This is a full-year planning exercise and assumes the selected saving months are still ahead.
+The optional adjustment allocates extra savings only in months before the drop starts, using months with the most unused capacity first. It never goes beyond a shortfall, the monthly limit, or the annual premium target. Any residual gap stays visible. Previewing or exporting the adjustment does not change household inputs. This is a full-year planning exercise and assumes the selected saving months are still ahead.
 
 The invariant is opening reserve + total contributions − (total premiums − recorded shortfall) = closing reserve.
 
@@ -76,7 +106,7 @@ Research and suggested pitch: `docs/RESEARCH.md` and `docs/PITCH.md`.
 
 ## Payday check and research comparison
 
-Open `/#payday` or choose **Check payday against due date** from the overview. This full-year preview reads the saved household. It has separate timing inputs and uses the baseline income forecast without a monsoon reduction. Changes survive in-app navigation until refresh. The CSV is a standalone export containing financial data. The calendar, PDF and saved household are unchanged.
+Open `/#payday` or choose **Check payday against due date** from the overview. This full-year preview reads the saved household. It has separate timing inputs and uses the baseline income forecast without the simulated reduction. Changes survive in-app navigation until refresh. The CSV is a standalone export containing financial data. The calendar, PDF and saved household are unchanged.
 
 The calculation in `src/payday.ts` treats one payday per month as the time the household can set aside savings. Each payday can be independently delayed up to the selected number of calendar days. The check uses the latest arrival for every month, clips day 29–31 to month-end when necessary and excludes same-day deposits. The due date is user-supplied and fixed by day of month in this preview. No historical payments, holidays or grace periods are inferred.
 

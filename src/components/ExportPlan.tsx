@@ -1,3 +1,5 @@
+import { useIncomePeriod } from "./IncomePeriod";
+import { periodLabel } from "../domain";
 import { useEffect, useRef, useState } from "react";
 import { Download, FileText, X, FileType2, LockKeyhole } from "lucide-react";
 import type { Profile } from "../domain";
@@ -17,6 +19,7 @@ export function ExportPlan({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const { period } = useIncomePeriod();
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -34,6 +37,8 @@ export function ExportPlan({
         prepare: prepared ? "1" : "0",
         revision: String(revision),
         format,
+        start: String(period.start),
+        end: String(period.end),
       });
       const r = await fetch("/api/report?" + query, {
         signal: AbortSignal.timeout(15000),
@@ -81,7 +86,8 @@ export function ExportPlan({
         {profile.example ? "Sample household" : profile.name + " family"} ·{" "}
         {shock
           ? shock +
-            "% income dip in Jun–Aug" +
+            "% income dip in " +
+            periodLabel(period) +
             (prepared ? " · Adjusted savings" : " · Original savings")
           : "Baseline forecast"}
       </p>

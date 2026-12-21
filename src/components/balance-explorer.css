@@ -1,0 +1,111 @@
+.balance-explorer {
+  margin: 16px 0 20px;
+  padding: 16px 18px;
+  background: #061c3080;
+  border: 1px solid #ffffff22;
+  border-radius: 16px;
+  font-size: 13px;
+  color: #c2d8e6;
+  font-variant-numeric: tabular-nums;
+}
+.balance-heading,
+.balance-heading div,
+.balance-values {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.balance-heading b,
+.balance-values b {
+  display: block;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.balance-heading b {
+  color: #7fefcb;
+  font-size: 23px;
+  line-height: 1.3;
+}
+.balance-heading .negative {
+  color: #ffcb8e;
+}
+.balance-heading button {
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #ffffff14;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.balance-heading button:hover {
+  background: #ffffff2e;
+}
+.balance-heading strong {
+  color: white;
+  min-width: 64px;
+  text-align: center;
+}
+.balance-plot {
+  height: 105px;
+  margin: 12px 5px 15px;
+  position: relative;
+}
+.balance-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.balance-plot span {
+  position: absolute;
+  border: 2px solid #fff;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 5px #ffffff25;
+}
+.job-page .balance-plot input[type="range"] {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  padding: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: crosshair;
+  appearance: auto;
+}
+.balance-plot:focus-within {
+  outline: 2px solid #ffd8a6;
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.balance-values {
+  border-top: 1px solid #ffffff26;
+  padding-top: 10px;
+}
+.balance-values b {
+  font-size: 15px;
+}
+@media (max-width: 520px) {
+  .balance-explorer {
+    padding: 12px;
+  }
+  .balance-values b {
+    font-size: 13px;
+  }
+  .balance-plot {
+    height: 85px;
+  }
+}
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  color: #b5ccdc;
+  font-size: 12px;
+  margin: -7px 0 10px;
+}
