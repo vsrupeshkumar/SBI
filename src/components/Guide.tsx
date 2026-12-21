@@ -1,9 +1,12 @@
+import { stressModel } from "../stress";
 import { useEffect, useRef } from "react";
 import { ArrowRight, Languages, Plus, Check, X } from "lucide-react";
 import {
   languages,
   normalizeDigits,
   savingsPath,
+  depositSchedule,
+  depositCalendar,
   type Language,
   type GuideState,
 } from "../guide";
@@ -119,6 +122,10 @@ export function Guide({
   const target = plans?.before.horizon
     ? fundingTarget(plans, range, Math.min(goal, plans.before.horizon))
     : null;
+  const risk =
+    target && plans
+      ? stressModel(v, plans, range, target.months, scenario.preview ?? 0)
+      : null;
   const amount = moneyValue(monthly);
   const today = indiaToday();
   const path =
@@ -127,6 +134,23 @@ export function Guide({
       : null;
   const suggested =
     target && path?.deposits ? Math.ceil(target.extra / path.deposits) : null;
+  const schedule =
+    target && amount
+      ? depositSchedule(target.extra, amount, v.last, today)
+      : null;
+  function calendar() {
+    if (!schedule?.entries.length) return;
+    const url = URL.createObjectURL(
+      new Blob([depositCalendar(schedule.entries)], {
+        type: "text/calendar;charset=utf-8",
+      }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Saath-savings.ics";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
   const date = (iso: string) =>
     new Intl.DateTimeFormat(language + "-IN", {
       dateStyle: "medium",
@@ -385,6 +409,20 @@ export function Guide({
                 {count("target", target.months, setGoal, plans.before.horizon)}
                 <div className="g-result" role="status">
                   {metric("extra", cash(target.extra))}
+                  {risk && risk.extra > 0 && (
+                    <div className="g-risk">
+                      <div className="g-bar">
+                        <span
+                          style={{
+                            width: (100 * risk.bridge) / risk.extra + "%",
+                          }}
+                        />
+                      </div>
+                      {metric("bridge", cash(risk.bridge))}
+                      {metric("uncovered", cash(risk.uncovered))}
+                      {risk.first && metric("firstShort", num(risk.first))}
+                    </div>
+                  )}
                 </div>
                 <h2>{word("funded")}</h2>
                 {target.rows.map((row) => (
@@ -413,6 +451,26 @@ export function Guide({
                       >
                         {word("tryMonthly")} {cash(suggested)}
                       </button>
+                    )}
+                    {schedule && schedule.entries.length > 0 && (
+                      <details className="g-calendar">
+                        <summary>
+                          {word("schedule")}{" "}
+                          <bdi>
+                            {num(schedule.entries.length)} /{" "}
+                            {num(schedule.count)}
+                          </bdi>
+                        </summary>
+                        {schedule.entries.map((entry) => (
+                          <div key={entry.date}>
+                            <span>{date(entry.date)}</span>
+                            {cash(entry.amount)}
+                          </div>
+                        ))}
+                        <button className="g-link" onClick={calendar}>
+                          {word("reminders")} (.ics)
+                        </button>
+                      </details>
                     )}
                     {path && amount !== null && (
                       <div className="g-projection" role="status">

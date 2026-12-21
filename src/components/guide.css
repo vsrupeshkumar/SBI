@@ -322,3 +322,49 @@
     padding: 10px 14px;
   }
 }
+.g-risk {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+}
+.g-risk .g-metric strong {
+  font-size: 16px;
+}
+.g-bar {
+  margin: 10px 0;
+  height: 8px;
+  background: #d8754c;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.g-bar span {
+  display: block;
+  background: #15756a;
+  height: 100%;
+}
+.g-calendar {
+  border: 1px solid #ccddd7;
+  border-radius: 14px;
+  padding: 14px;
+}
+.g-calendar summary,
+.g-calendar > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.g-calendar summary {
+  color: #115e51;
+  font-weight: 650;
+  cursor: pointer;
+}
+.g-calendar > div {
+  padding: 8px 0;
+  border-bottom: 1px solid #e0ebe7;
+  font-size: 15px;
+}
+.g-calendar button {
+  margin-top: 14px;
+}

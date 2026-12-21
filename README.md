@@ -2,6 +2,17 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## How many bills can your family pay before a claim arrives?
+
+On the job change page, expand **What if a claim takes longer?**. With Asha’s example and a six-month target, choose **Current job**. Change the workplace delay from zero to six. Savings cover the first four bills. The fifth bill is the first missed one, and the sixth brings the cash gap to ₹20,000. The eventual eligible benefit covers that amount. Now compare **Between jobs**. The same ₹20,000 remains missing because there is no workplace payout in that period.
+
+- Change either delay using the menus, a grid cell or the arrow keys. **Use these delays in all periods** updates the calculator, ends any temporary cash preview and refreshes the offline family card. A test selection alone leaves the original assumptions intact.
+- Each period has 169 combinations of personal and workplace delays from zero to twelve billing cycles. The grid groups equivalent delays beyond the chosen horizon and hides axes for absent benefits. The CSV includes every pair, even equivalent pairs. It identifies preview cash and hypothetical uncovered periods. Keep it private.
+- Starting from saved figures? Open **Premium planner → Use household figures in a job change check**. Monthly expenses and the support duration (up to 120 months) carry into a separate draft. Include savings only if the family can use them. The premium reserve, debt, existing cover, personal identifiers and policy dates stay out of the copy. Add any debt payments under **Family bills**.
+- In the guided check, enter a positive monthly saving and a future last insured day. **Deposit schedule** shows each payment through the earlier of reaching the target or the cover deadline. The last deposit is capped at the amount still needed. The calendar file contains dates and a private Saath reminder without names or amounts. The schedule and export show at most the first 120 deposits. Reimporting an updated plan may require removing earlier reminders in your calendar.
+
+The calculation assumes full eligible payouts and constant bills for their specified durations. It takes the deepest cumulative deficit across the target months. The portion still uncovered after all eligible benefits is the final deficit. The rest is temporary cash needed while waiting. For multiple job periods, each total uses the worst applicable case because the periods are mutually exclusive. Delay scenarios are hypothetical and do not estimate claim likelihood or insurer processing times.
+
 ## Review a save
 
 Open **Plan history** near the bottom of the household planner to watch a field, leave a private note or undo selected changes. A preview shows how the change affects the annual plan. [Review rules, developer rollback and project concepts](docs/REVISIONS.md) cover the details. The server stores revision history and notes in plaintext. Use sample data.

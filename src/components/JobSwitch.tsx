@@ -737,6 +737,9 @@ export function JobSwitch({
         </section>
         {base && plans && plans.before.horizon > 0 && (
           <FundingTarget
+            applyDelays={(personalWait, workWait) =>
+              update({ personalWait, workWait })
+            }
             key={mode}
             stage={selected}
             shell={shell}

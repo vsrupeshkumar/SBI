@@ -1,3 +1,5 @@
+import { HouseholdGuide } from "./components/HouseholdGuide";
+import type { Scenario } from "./components/SaveScenario";
 import { label as fieldLabel } from "./history";
 import { History } from "./components/History";
 import { IncomePeriod, PeriodPicker } from "./components/IncomePeriod";
@@ -84,9 +86,11 @@ async function request(path: string, options?: RequestInit) {
 }
 
 function App() {
+  const [draft, start] = useState<Scenario>();
   const [routeName, setRouteName] = useState(location.hash);
   useEffect(() => {
     const route = () => {
+      if (location.hash !== "#guide") start(undefined);
       setRouteName(location.hash);
       window.scrollTo(0, 0);
     };
@@ -94,12 +98,19 @@ function App() {
     return () => window.removeEventListener("hashchange", route);
   }, []);
   if (!routeName || routeName === "#switch" || routeName === "#guide")
-    return <JobSwitch />;
+    return <JobSwitch initial={draft} />;
   if (routeName === "#pilot") return <Pilot />;
-  return <HouseholdApp />;
+  return (
+    <HouseholdApp
+      start={(s) => {
+        start(s);
+        location.hash = "guide";
+      }}
+    />
+  );
 }
 
-function HouseholdApp() {
+function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
   const [profile, setProfile] = useState<Profile | null>(null),
     [revision, setRevision] = useState(0),
     [page, setPage] = useState<Page>(currentPage);
@@ -356,6 +367,12 @@ function HouseholdApp() {
               Changing jobs? Check your workplace life cover{" "}
               <ArrowRight size={16} />
             </a>
+            <HouseholdGuide
+              key={revision}
+              profile={profile}
+              start={start}
+              edit={() => setEdit(true)}
+            />
             <div className="planner-shortcuts">
               <a className="text-link" href="#guide">
                 Guided check · 12 languages

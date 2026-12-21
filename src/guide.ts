@@ -84,3 +84,66 @@ export function normalizeDigits(value: string) {
     return zero === undefined ? digit : String(code - zero);
   });
 }
+
+// Re-anchor every date to the original day, so Jan 31 → Feb 28 → Mar 31.
+// A single calendar export is bounded to the next ten years.
+export function depositSchedule(
+  gap: number,
+  monthly: number,
+  last: string,
+  today: string,
+) {
+  const { required, deposits } = savingsPath(gap, monthly, last, today);
+  const count = Math.min(required ?? 0, deposits ?? 0);
+  const anchor = new Date(today + "T00:00:00Z");
+  const day = anchor.getUTCDate();
+  let remaining = gap;
+  const entries = Array.from({ length: Math.min(120, count) }, (_, i) => {
+    const end = new Date(anchor);
+    end.setUTCMonth(anchor.getUTCMonth() + i + 2, 0);
+    end.setUTCDate(Math.min(day, end.getUTCDate()));
+    const amount = Math.min(monthly, remaining);
+    remaining -= amount;
+    return { date: end.toISOString().slice(0, 10), amount, remaining };
+  });
+  return { entries, count };
+}
+
+export function depositCalendar(
+  entries: ReturnType<typeof depositSchedule>["entries"],
+  now = new Date(),
+) {
+  if (!entries.length || entries.length > 120)
+    throw new RangeError("Invalid reminder count");
+  const stamp = now
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z$/, "Z");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Saath//Savings//EN",
+    "CALSCALE:GREGORIAN",
+  ];
+  for (const { date } of entries) {
+    if (calendarDay(date) === null)
+      throw new RangeError("Invalid reminder date");
+    const key = date.replaceAll("-", "");
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:saath-deposit-" + key + "@saath.invalid",
+      "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + key,
+      "SUMMARY:Saath",
+      "CLASS:PRIVATE",
+      "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM",
+      "TRIGGER:PT9H",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Saath",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  return [...lines, "END:VCALENDAR", ""].join("\r\n");
+}

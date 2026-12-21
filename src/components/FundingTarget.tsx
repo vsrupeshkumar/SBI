@@ -1,3 +1,5 @@
+import { ClaimStress } from "./ClaimStress";
+import { stressModel } from "../stress";
 import { useRef } from "react";
 import { Download, ShieldCheck, ArrowRight, RotateCcw } from "lucide-react";
 import {
@@ -13,6 +15,7 @@ import sheet from "./funding-target.css?inline";
 import "./funding-target.css";
 
 type Props = {
+  applyDelays: (p: number, w: number) => void;
   stage: Stage;
   shell?: string;
   inspect: (s: Stage) => void;
@@ -45,6 +48,7 @@ function saveCard(card: HTMLElement, hi: boolean) {
 }
 
 export function FundingTarget({
+  applyDelays,
   inspect,
   stage,
   shell,
@@ -69,6 +73,7 @@ export function FundingTarget({
   const extra = fundingTarget(base, range, months).extra;
   const added = preview ?? 0;
   const trying = preview !== null;
+  const model = stressModel(v, plans, range, months, added);
   const cash = Number(v.savings);
   const count = (n: number) =>
     t(n + " month" + (n === 1 ? "" : "s"), n + " महीने");
@@ -225,6 +230,14 @@ export function FundingTarget({
           )}
         </div>
       </div>
+      <ClaimStress
+        model={model}
+        v={v}
+        labels={labels}
+        apply={applyDelays}
+        t={t}
+        trying={trying}
+      />
       <details className="target-details">
         <summary>
           {t("Prepare an offline family card", "परिवार के लिए ऑफ़लाइन कार्ड बनाएँ")}
@@ -258,6 +271,12 @@ export function FundingTarget({
               "सभी स्थितियों के लिए अतिरिक्त रकम",
             )}{" "}
             <strong>{rupees(target.extra)}</strong>
+          </p>
+          <p>
+            {t("Cash needed until payouts arrive", "भुगतान आने तक ज़रूरी नकद")} ·{" "}
+            {rupees(model.bridge)} ·{" "}
+            {t("Still short after payouts", "भुगतान के बाद भी कमी")} ·{" "}
+            {rupees(model.uncovered)}
           </p>
           <p>
             {t("Assumed waits after death", "मृत्यु के बाद अनुमानित देरी")} ·{" "}
