@@ -1,3 +1,4 @@
+import { Comparison, CompareLink } from "./components/Comparison";
 import { todayParts, project } from "./tracker";
 import { Tracker, TrackLink, useBook } from "./components/Tracker";
 import { HouseholdGuide } from "./components/HouseholdGuide";
@@ -51,6 +52,7 @@ import "./calendar.css";
 import { rupees } from "./format";
 
 type Page =
+  | "compare"
   | "track"
   | "payday"
   | "calendar"
@@ -67,7 +69,8 @@ const nav = [
 ] as const;
 function currentPage(): Page {
   const hash = window.location.hash.slice(1);
-  return hash === "track" ||
+  return hash === "compare" ||
+    hash === "track" ||
     hash === "payday" ||
     nav.some((item) => item.id === hash)
     ? (hash as Page)
@@ -262,7 +265,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
                 aria-current={
                   (page === "track"
                     ? "calendar"
-                    : page === "payday"
+                    : page === "payday" || page === "compare"
                       ? "planner"
                       : page) === item.id
                     ? "page"
@@ -279,7 +282,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             <span className="sample">
               {profile.example ? "Sample plan" : profile.city}
             </span>
-            {page !== "payday" && page !== "track" && (
+            {page !== "payday" && page !== "track" && page !== "compare" && (
               <button
                 className="button secondary export"
                 disabled={busy}
@@ -320,6 +323,14 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             edit={() => setEdit(true)}
           />
         )}
+        {page === "compare" && (
+          <Comparison
+            key={"compare-" + revision}
+            profile={profile}
+            edit={() => setEdit(true)}
+          />
+        )}
+        {page === "planner" && <CompareLink />}
         {page === "track" && (
           <Tracker
             key={"ledger-" + revision}
@@ -329,36 +340,44 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             edit={() => setEdit(true)}
           />
         )}
-        {page !== "overview" && page !== "payday" && page !== "track" && (
-          <div className="page-heading">
-            <div>
-              <span className="eyebrow">
-                {page === "insights"
-                  ? "IdeationX 3.0"
-                  : (profile.example ? "Sample plan · " : "") +
-                    profile.name +
-                    " family · " +
-                    profile.city}
-              </span>
-              <h1>{nav.find((n) => n.id === page)?.label}</h1>
+        {page !== "overview" &&
+          page !== "payday" &&
+          page !== "track" &&
+          page !== "compare" && (
+            <div className="page-heading">
+              <div>
+                <span className="eyebrow">
+                  {page === "insights"
+                    ? "IdeationX 3.0"
+                    : (profile.example ? "Sample plan · " : "") +
+                      profile.name +
+                      " family · " +
+                      profile.city}
+                </span>
+                <h1>{nav.find((n) => n.id === page)?.label}</h1>
+              </div>
+              {page !== "insights" && (
+                <button
+                  className="button secondary"
+                  onClick={() => setEdit(true)}
+                >
+                  <Pencil size={16} />
+                  Edit household
+                </button>
+              )}
             </div>
-            {page !== "insights" && (
-              <button
-                className="button secondary"
-                onClick={() => setEdit(true)}
-              >
-                <Pencil size={16} />
-                Edit household
-              </button>
-            )}
-          </div>
-        )}
+          )}
         {page === "overview" && (
           <Overview
             recorded={
               book?.entries.length ? project(book, profile, 0) : undefined
             }
-            tracker={<TrackLink profile={profile} book={book} />}
+            tracker={
+              <>
+                <CompareLink />
+                <TrackLink profile={profile} book={book} />
+              </>
+            }
             n={previewDip}
             setN={setPreviewDip}
             profile={profile}
@@ -929,7 +948,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             aria-current={
               (page === "track"
                 ? "calendar"
-                : page === "payday"
+                : page === "payday" || page === "compare"
                   ? "planner"
                   : page) === item.id
                 ? "page"

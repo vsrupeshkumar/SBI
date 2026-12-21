@@ -2,6 +2,14 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## Compare two savings plans
+
+From Overview or Premium planner, open **Compare two savings plans** (`/#compare`). A uses the household's planned deposits. B moves the latest deposits into earlier months, using the chosen fraction of spare capacity in each month. Both start with the same reserve and annual deposit target. Actual savings can differ after a shock. The comparison uses the January–December forecast and leaves tracker records and household settings alone.
+
+Each of 21 schedules faces the same 780 cases, covering every continuous window and ten income reductions from 10% to 100%. The initial slider position maximises cases with no missed premium, breaking ties by lower combined gap, lower peak target and then smaller shift. These are equally weighted simulations. They cannot establish real-world odds or a causal effect on customers.
+
+Select a duration and a cell to inspect a case. **Biggest risk of B** and **Biggest benefit of B** jump across durations when those cases exist. The monthly table and its CSV show the selected schedule. The case export covers all durations. Neither CSV includes names. Both contain financial figures, so keep them private.
+
 ## Track premiums as you go
 
 Open `/#track` on the running server. Select a year and a first month. Verify the opening reserve, then record consecutive months through the current month in India. Enter whole rupees. Include money paid directly from income in both the amount added and the amount paid so the reserve stays accurate.
