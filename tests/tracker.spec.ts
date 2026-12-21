@@ -100,6 +100,9 @@ test("a recorded gap updates the dashboard, survives reload, and can be correcte
   await page.reload();
   await expect(tracker.locator(".tr-warning")).toContainText("₹400");
   await tracker.getByRole("slider").fill("100");
+  await tracker.getByText("What if I clear all unpaid premiums?").click();
+  await expect(tracker.locator(".tr-impact")).toContainText("₹300");
+  await expect(tracker.locator(".tr-impact")).toContainText("₹13,200");
   await expect(tracker.locator(".tr-insight")).toContainText("February");
   await tracker.getByRole("button", { name: /Jan reserve/ }).click();
   await expect(tracker.locator(".tr-readout")).toContainText("₹100 left");
@@ -127,4 +130,40 @@ test("a recorded gap updates the dashboard, survives reload, and can be correcte
   await page.getByText("Confirm removal").click();
   await expect(tracker.getByRole("status")).toContainText("removed");
   await expect(tracker.locator(".tr-summary")).toContainText("0 of 12 months");
+});
+
+test("record and reverse a late payment on mobile without changing the original cash balance", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.goto("/#track");
+  await page.getByLabel("Tracking year").selectOption(String(year - 1));
+  await expect(page.locator(".tr-heading")).toContainText(String(year - 1));
+  await page.getByLabel("Reserve before this month").fill("0");
+  await page.getByLabel("Actually set aside").fill("800");
+  await page.getByLabel("Premium paid from reserve").fill("800");
+  await page.getByText("Record Jan", { exact: true }).click();
+  await expect(page.locator(".tr-warning")).toContainText("₹400");
+  await page.getByLabel("Actually set aside").fill("1200");
+  await page.getByLabel("Premium paid from reserve").fill("1200");
+  await page.getByLabel(/January · up to/).fill("४००");
+  await expect(page.getByRole("alert")).toContainText("exceed available cash");
+  await page.getByLabel("Actually set aside").fill("1600");
+  await expect(page.locator(".tr-preview")).toContainText("Unpaid ₹400 → ₹0");
+  await page.getByText("Record Feb", { exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Feb entry saved");
+  await page.reload();
+  await page.getByLabel("Tracking year").selectOption(String(year - 1));
+  await expect(page.locator(".tr-receipts")).toContainText("Feb payment");
+  await expect(page.locator(".tr-summary")).toContainText("₹2,400");
+  await expect(page.locator(".tr-warning")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Edit Feb entry" }).click();
+  await expect(page.getByLabel(/January · up to/)).toHaveValue("400");
+  await page.getByText("Remove latest entry").click();
+  await page.getByText("Confirm removal").click();
+  await expect(page.getByRole("status")).toContainText("removed");
+  await expect(page.locator(".tr-warning")).toContainText("₹400");
 });

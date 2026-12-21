@@ -4,6 +4,7 @@ import { indiaToday } from "./transition.js";
 
 const cash = z.number().int().min(0).max(100_000_000);
 const month = z.number().int().min(0).max(11);
+const allocation = z.object({ month, amount: cash.positive() }).strict();
 export const trackingAction = z
   .object({
     year: z.number().int().min(2000).max(9999),
@@ -17,6 +18,7 @@ export const trackingAction = z
           month,
           saved: cash,
           paid: cash,
+          settlements: z.array(allocation).max(11).optional(),
           opening: cash.optional(),
         })
         .strict(),
@@ -25,7 +27,13 @@ export const trackingAction = z
   })
   .strict();
 export type Action = z.infer<typeof trackingAction>;
-export type Entry = { month: number; due: number; saved: number; paid: number };
+export type Entry = {
+  month: number;
+  due: number;
+  saved: number;
+  paid: number;
+  settlements?: z.infer<typeof allocation>[];
+};
 export type Book = { revision: number; opening: number; entries: Entry[] };
 export const emptyBook = (opening: number): Book => ({
   revision: 0,
@@ -70,19 +78,53 @@ export function advance(
     if (index < 0 || index > entries.length)
       throw Error("Record consecutive months in order.");
     const due = entries[index]?.due ?? profile.premium;
-    if (!due) throw Error("Set your monthly premium first.");
+    if (!due && !entries.length) throw Error("Set your monthly premium first.");
     if (change.paid > due)
       throw Error("Payment cannot exceed this month's premium.");
+    // Older clients omit allocations. Clearing them requires an explicit empty list.
+    const settlements = change.settlements ?? entries[index]?.settlements;
     entries[index] = {
+      ...(settlements?.length ? { settlements } : {}),
       month: change.month,
       due,
       saved: change.saved,
       paid: change.paid,
     };
   }
+  reconcile({ opening, entries });
+  return { revision: book.revision + 1, opening, entries };
+}
+
+// Cash moves on the payment date. Only the outstanding amount changes on an older bill.
+function reconcile({ opening, entries }: Pick<Book, "opening" | "entries">) {
   let balance = opening;
+  const rows: (Entry & {
+    actual: boolean;
+    gap: number;
+    balance: number;
+    late: number;
+    received: number;
+  })[] = [];
   for (const entry of entries) {
-    balance += entry.saved - entry.paid;
+    let late = 0;
+    const targets = new Set<number>();
+    for (const payment of entry.settlements ?? []) {
+      const bill = rows.find((r) => r.month === payment.month);
+      if (!bill || targets.has(payment.month))
+        throw Error("Select each earlier recorded month only once.");
+      if (payment.amount > bill.gap)
+        throw Error(
+          months[entry.month] +
+            " payment exceeds the outstanding " +
+            months[bill.month] +
+            " premium. Check both entries.",
+        );
+      targets.add(payment.month);
+      late += payment.amount;
+      bill.received += payment.amount;
+      bill.gap -= payment.amount;
+    }
+    balance += entry.saved - entry.paid - late;
     if (balance < 0)
       throw Error(
         months[entry.month] +
@@ -90,8 +132,16 @@ export function advance(
           (-balance).toLocaleString("en-IN") +
           ". Check your deposit.",
       );
+    rows.push({
+      ...entry,
+      actual: true,
+      balance,
+      late,
+      received: 0,
+      gap: entry.due - entry.paid,
+    });
   }
-  return { revision: book.revision + 1, opening, entries };
+  return rows;
 }
 
 // Saturating every capacity gives the maximum attainable payment at each deadline.
@@ -149,11 +199,8 @@ export function project(book: Book, profile: Profile, start: number, drop = 0) {
     start > 11
   )
     throw Error("Invalid projection");
-  let balance = book.opening;
-  const rows = book.entries.map((entry) => {
-    balance += entry.saved - entry.paid;
-    return { ...entry, actual: true, balance, gap: entry.due - entry.paid };
-  });
+  const rows = reconcile(book);
+  let balance = rows.at(-1)?.balance ?? book.opening;
   const reserve = balance;
   const next = rows.length ? rows.at(-1)!.month + 1 : start;
   const capacity = profile.income
@@ -177,6 +224,8 @@ export function project(book: Book, profile: Profile, start: number, drop = 0) {
       paid,
       balance,
       actual: false,
+      late: 0,
+      received: 0,
       gap: profile.premium - paid,
     });
   }
@@ -185,8 +234,8 @@ export function project(book: Book, profile: Profile, start: number, drop = 0) {
     reserve,
     next,
     limit: plan.limit,
-    paid: book.entries.reduce((s, r) => s + r.paid, 0),
-    unpaid: book.entries.reduce((s, r) => s + r.due - r.paid, 0),
+    paid: rows.reduce((s, r) => (r.actual ? s + r.paid + r.late : s), 0),
+    unpaid: rows.reduce((s, r) => (r.actual ? s + r.gap : s), 0),
     shortfall: rows.reduce((s, r) => s + (r.actual ? 0 : r.gap), 0),
     first: rows.find((r) => !r.actual && r.gap > 0)?.month,
   };
@@ -198,7 +247,7 @@ export function trackingCsv(
   drop: number,
 ) {
   return [
-    "year,month,status,premium_inr,deposit_inr,payment_inr,closing_reserve_inr,unfunded_inr,income_drop_percent",
+    "year,month,status,premium_inr,deposit_inr,payment_inr,closing_reserve_inr,unfunded_inr,income_drop_percent,paid_for_earlier_inr,received_later_inr,applied_to,total_cash_paid_inr",
     ...plan.rows.map((r) =>
       [
         year,
@@ -210,8 +259,35 @@ export function trackingCsv(
         r.balance,
         r.gap,
         r.actual ? "" : drop,
+        r.late,
+        r.received,
+        r.settlements
+          ?.map((p) => months[p.month] + " " + p.amount)
+          .join(" | ") ?? "",
+        r.paid + r.late,
       ].join(","),
     ),
     "",
   ].join("\r\n");
+}
+
+// Settle the outstanding balance before the next unrecorded month. Any immediate
+// cash deficit is funded externally, never from a later month's income.
+export function catchUp(
+  plan: ReturnType<typeof project>,
+  profile: Profile,
+  drop = 0,
+) {
+  const remaining = Math.max(0, plan.reserve - plan.unpaid);
+  const extra = Math.max(0, plan.unpaid - plan.reserve);
+  const forecast =
+    plan.next < 12
+      ? project(emptyBook(remaining), profile, plan.next, drop)
+      : null;
+  return {
+    remaining,
+    extra,
+    deposit: forecast?.rows[0].saved ?? 0,
+    shortfall: forecast?.shortfall ?? 0,
+  };
 }

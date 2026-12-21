@@ -13,6 +13,7 @@ import { months, type Profile } from "../domain";
 import { rupees } from "../format";
 import {
   advance,
+  catchUp,
   todayParts,
   project,
   trackingCsv,
@@ -182,13 +183,15 @@ function Ledger({
   const now = todayParts();
   const lastAllowed = year === now.year ? now.month : 11;
   const [start, setStart] = useState(
-    book.entries[0]?.month ?? (profile.example ? 0 : lastAllowed),
+    book.entries[0]?.month ??
+      (profile.example || year < now.year ? 0 : lastAllowed),
   );
   const [focusMonth, focus] = useState<number>();
   const [selected, select] = useState<number>();
   const [saved, setSaved] = useState(""),
     [paid, setPaid] = useState(""),
     [opening, setOpening] = useState(String(book.opening));
+  const [late, allocate] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false),
     [error, fail] = useState(""),
     [notice, notify] = useState("");
@@ -200,7 +203,20 @@ function Ledger({
   const month = selected ?? actual.next;
   const entry = book.entries.find((e) => e.month === month);
   const due = entry?.due ?? profile.premium;
-  const canRecord = month <= lastAllowed && due > 0;
+  // Reserve credit already assigned by later records when correcting a past payment.
+  const bills = actual.rows
+    .filter((r) => r.actual && r.month < month)
+    .map((r) => ({
+      month: r.month,
+      left:
+        r.gap +
+        (entry?.settlements?.find((p) => p.month === r.month)?.amount ?? 0),
+    }))
+    .filter((b) => b.left > 0);
+  const settlements = bills
+    .filter((b) => Number(late[b.month]) > 0)
+    .map((b) => ({ month: b.month, amount: Number(late[b.month]) }));
+  const canRecord = month <= lastAllowed && (due > 0 || !!book.entries.length);
   const empty = !book.entries.length;
   const openingMonth = month === first;
   const suggested =
@@ -209,6 +225,7 @@ function Ledger({
           .rows[0].saved
       : actual.rows.find((r) => r.month === month)?.saved;
   function reset() {
+    allocate({});
     setSaved("");
     setPaid("");
     setOpening(String(book.opening));
@@ -221,6 +238,11 @@ function Ledger({
     const item = book.entries.find((e) => e.month === index);
     reset();
     select(index);
+    allocate(
+      Object.fromEntries(
+        (item?.settlements ?? []).map((p) => [p.month, String(p.amount)]),
+      ),
+    );
     setSaved(item ? String(item.saved) : "");
     setPaid(item ? String(item.paid) : "");
     editor.current?.scrollIntoView({ block: "nearest" });
@@ -234,13 +256,19 @@ function Ledger({
   if (
     removing ||
     (canRecord &&
-      (saved !== "" ||
+      (Object.values(late).some(Boolean) ||
+        saved !== "" ||
         paid !== "" ||
         (empty && opening !== String(book.opening))))
   ) {
     if (
       !removing &&
-      ![saved, paid, ...(openingMonth ? [opening] : [])].every(valid)
+      ![
+        saved,
+        paid,
+        ...Object.values(late).filter(Boolean),
+        ...(openingMonth ? [opening] : []),
+      ].every(valid)
     )
       problem = "Enter whole rupees from 0 to 10,00,00,000 in every field.";
     else {
@@ -256,6 +284,7 @@ function Ledger({
               month,
               saved: Number(saved),
               paid: Number(paid),
+              settlements,
               ...(openingMonth ? { opening: Number(opening) } : {}),
             },
       };
@@ -267,6 +296,9 @@ function Ledger({
     }
   }
   const plan = preview ? project(preview, profile, first, drop) : actual;
+  const recovery = plan.unpaid ? catchUp(plan, profile, drop) : null;
+  const movement =
+    preview && !removing ? plan.rows.find((r) => r.month === month) : undefined;
   const inspectRow =
     plan.rows.find((r) => r.month === focusMonth) ??
     plan.rows.find((r) => !r.actual) ??
@@ -384,17 +416,57 @@ function Ledger({
             {plan.shortfall
               ? rupees(plan.shortfall) + " forecast gap"
               : next
-                ? "Projected to cover remaining dues"
+                ? "Projected to cover unrecorded months"
                 : "No months left to project"}
           </span>
         </div>
       </section>
-      {plan.unpaid > 0 && (
-        <p className="tr-warning">
-          <AlertCircle size={18} /> {rupees(plan.unpaid)} remains unpaid in
-          recorded months. Check policy status with your insurer. Future
-          deposits do not settle earlier dues here.
-        </p>
+      {recovery && (
+        <div className="tr-warning">
+          <AlertCircle size={18} />
+          <div>
+            <b>{rupees(plan.unpaid)} still unpaid</b> ·{" "}
+            {plan.rows
+              .filter((r) => r.actual && r.gap)
+              .map((r) => months[r.month] + " " + rupees(r.gap))
+              .join(" · ")}
+            <small>
+              Check policy status with your insurer. Record any late payment in
+              the month you paid it.
+            </small>
+            <details>
+              <summary>What if I clear all unpaid premiums?</summary>
+              <div className="tr-impact">
+                <span>
+                  Extra cash needed<b>{rupees(recovery.extra)}</b>
+                </span>
+                <span>
+                  Reserve left<b>{rupees(recovery.remaining)}</b>
+                </span>
+                {next && (
+                  <span>
+                    {months[next.month]} deposit
+                    <b>{rupees(recovery.deposit)}</b>
+                  </span>
+                )}
+                {next && (
+                  <span>
+                    Projected gap<b>{rupees(recovery.shortfall)}</b>
+                  </span>
+                )}
+              </div>
+              <small>
+                Estimate only. This uses the reserve first, then adds just
+                enough cash to settle recorded dues.{" "}
+                {next &&
+                  "The remaining schedule assumes a " +
+                    drop +
+                    "% income reduction."}{" "}
+                No payments or changes are saved.
+              </small>
+            </details>
+          </div>
+        </div>
       )}
       <div className="tr-columns">
         <div className="tr-entry card" ref={editor} tabIndex={-1}>
@@ -440,6 +512,25 @@ function Ledger({
                   <>
                     {money("Actually set aside", saved, setSaved)}
                     {money("Premium paid from reserve", paid, setPaid)}
+                    {bills.length > 0 && (
+                      <div className="tr-late">
+                        <b>Payments for earlier months</b>
+                        <small>
+                          Exclude these amounts from the {nextMonth(month)}{" "}
+                          premium field above. Leave blank if none.
+                        </small>
+                        {bills.map((b) => (
+                          <div key={b.month}>
+                            {money(
+                              nextMonth(b.month) + " · up to " + rupees(b.left),
+                              late[b.month] ?? "",
+                              (value) =>
+                                allocate({ ...late, [b.month]: value }),
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                     {!entry && suggested !== undefined && (
                       <button
                         className="text-link"
@@ -477,6 +568,18 @@ function Ledger({
                 )}
                 {preview && (
                   <p className="tr-preview" aria-live="polite">
+                    {movement && (
+                      <small>
+                        {months[month]} paid{" "}
+                        {rupees(movement.paid + movement.late)} ·{" "}
+                        {rupees(movement.late)} for earlier months
+                      </small>
+                    )}
+                    {(actual.unpaid > 0 || plan.unpaid > 0) && (
+                      <small>
+                        Unpaid {rupees(actual.unpaid)} → {rupees(plan.unpaid)}
+                      </small>
+                    )}
                     Reserve {rupees(actual.reserve)} → {rupees(plan.reserve)}.{" "}
                     {next ? "Next deposit " + rupees(next.saved) + "." : ""}{" "}
                     Preview only until saved.
@@ -501,6 +604,7 @@ function Ledger({
                   </button>
                 )}
                 {(entry ||
+                  Object.values(late).some(Boolean) ||
                   saved ||
                   paid ||
                   opening !== String(book.opening)) && (
@@ -611,7 +715,17 @@ function Ledger({
             <span>{rupees(inspectRow.balance)} left</span>
             <small>
               Deposit {rupees(inspectRow.saved)} · Payment{" "}
-              {rupees(inspectRow.paid)} · Gap {rupees(inspectRow.gap)}
+              {rupees(inspectRow.paid + inspectRow.late)} · Gap{" "}
+              {rupees(inspectRow.gap)}
+              {inspectRow.received > 0 && (
+                <> · {rupees(inspectRow.received)} paid later</>
+              )}
+              {inspectRow.settlements?.map((p) => (
+                <span key={p.month}>
+                  {" "}
+                  · {rupees(p.amount)} for {months[p.month]}
+                </span>
+              ))}
             </small>
           </div>
           <div className="tr-key">
@@ -621,11 +735,32 @@ function Ledger({
           </div>
           <p className="tr-insight">
             {plan.first !== undefined
-              ? `First projected shortfall in ${nextMonth(plan.first)}. Adding ${rupees(plan.shortfall)} before the next due date would cover all remaining premiums.`
+              ? `First projected shortfall in ${nextMonth(plan.first)}. Adding ${rupees(plan.shortfall)} before the next due date would cover projected premiums only.`
               : next
-                ? `The smallest monthly savings limit that covers the remaining premiums is ${rupees(plan.limit)}.`
+                ? `The smallest monthly savings limit that covers the projected premiums is ${rupees(plan.limit)}.`
                 : "Review your recorded payments below."}
           </p>
+          {plan.rows.some((r) => r.late > 0) && (
+            <section className="tr-receipts" aria-label="Late payment history">
+              <h3>Late payments{preview ? " · Preview" : ""}</h3>
+              {plan.rows.flatMap(
+                (r) =>
+                  r.settlements?.map((p) => (
+                    <div key={r.month + "-" + p.month}>
+                      <span>
+                        {months[r.month]} payment <ArrowRight size={14} />{" "}
+                        {months[p.month]} due
+                      </span>
+                      <b>{rupees(p.amount)}</b>
+                    </div>
+                  )) ?? [],
+              )}
+              <small>
+                Paid includes all cash withdrawn that month. Gap shows what
+                remains due after later payments.
+              </small>
+            </section>
+          )}
           <div
             className="tr-table"
             tabIndex={0}
@@ -665,11 +800,13 @@ function Ledger({
                             : "Projected"}
                       </small>
                     </th>
-                    {[r.saved, r.due, r.paid, r.balance, r.gap].map((n, i) => (
-                      <td key={i} className={i === 4 && n ? "tr-error" : ""}>
-                        {rupees(n)}
-                      </td>
-                    ))}
+                    {[r.saved, r.due, r.paid + r.late, r.balance, r.gap].map(
+                      (n, i) => (
+                        <td key={i} className={i === 4 && n ? "tr-error" : ""}>
+                          {rupees(n)}
+                        </td>
+                      ),
+                    )}
                   </tr>
                 ))}
               </tbody>

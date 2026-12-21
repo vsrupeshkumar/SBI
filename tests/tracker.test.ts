@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
   advance,
+  catchUp,
   emptyBook,
   project,
   smooth,
@@ -215,5 +216,140 @@ test("changing the opening reserve is allowed only on the first month and must s
         paid: 1200,
       }),
     /first/,
+  );
+});
+
+test("split settlements preserve historical cash, reconcile outstanding amounts and reverse cleanly", () => {
+  const jan = step(emptyBook(0), {
+    kind: "record",
+    month: 0,
+    opening: 100,
+    saved: 800,
+    paid: 800,
+  });
+  const feb = step(jan, {
+    kind: "record",
+    month: 1,
+    saved: 1100,
+    paid: 900,
+    settlements: [{ month: 0, amount: 200 }],
+  });
+  const mar = step(feb, {
+    kind: "record",
+    month: 2,
+    saved: 1700,
+    paid: 1200,
+    settlements: [
+      { month: 0, amount: 200 },
+      { month: 1, amount: 300 },
+    ],
+  });
+  const result = project(mar, profile, 0);
+  assert.equal(result.paid, 3600);
+  assert.equal(result.unpaid, 0);
+  assert.deepEqual(
+    result.rows.slice(0, 3).map((r) => [r.balance, r.received, r.late, r.gap]),
+    [
+      [100, 400, 0, 0],
+      [100, 300, 200, 0],
+      [100, 0, 500, 0],
+    ],
+  );
+  assert.match(
+    trackingCsv(result, 2026, 0),
+    /Mar,recorded,1200,1700,1200,100,0,,500,0,Jan 200 \| Feb 300,1700/,
+  );
+  assert.equal(
+    project(step(mar, { kind: "remove", month: 2 }), profile, 0).unpaid,
+    500,
+  );
+  const edit = { kind: "record" as const, month: 2, saved: 1700, paid: 1200 };
+  assert.equal(project(step(mar, edit), profile, 0).unpaid, 0);
+  const cleared = project(step(mar, { ...edit, settlements: [] }), profile, 0);
+  assert.equal(cleared.unpaid, 500);
+  assert.equal(cleared.reserve, 600);
+  assert.throws(
+    () => step(mar, { kind: "record", month: 0, saved: 1000, paid: 801 }),
+    /Mar payment exceeds/,
+  );
+  assert.throws(
+    () => step(mar, { ...edit, saved: 1599 }),
+    /Mar payments exceed/,
+  );
+  assert.equal(project(mar, profile, 0).reserve, 100);
+});
+test("a late payment must identify one valid earlier bill per allocation", () => {
+  const base = step(emptyBook(0), {
+    kind: "record",
+    month: 3,
+    saved: 1000,
+    paid: 1000,
+    opening: 0,
+  });
+  const valid = { month: 3, amount: 100 };
+  for (const settlements of [
+    [valid, valid],
+    [{ ...valid, month: 2 }],
+    [{ ...valid, month: 4 }],
+    [{ ...valid, month: 5 }],
+    ...[0, -1, 201, 1.2].map((amount) => [{ ...valid, amount }]),
+  ]) {
+    assert.throws(() =>
+      step(base, {
+        kind: "record",
+        month: 4,
+        saved: 3000,
+        paid: 1200,
+        settlements,
+      }),
+    );
+  }
+});
+test("settling now requires cash before future income and reprojects only the remaining months", () => {
+  const book = step(emptyBook(0), {
+    kind: "record",
+    month: 0,
+    opening: 300,
+    saved: 800,
+    paid: 800,
+  });
+  const plan = project(book, profile, 0, 100);
+  assert.deepEqual(catchUp(plan, profile, 100), {
+    extra: 100,
+    remaining: 0,
+    deposit: 0,
+    shortfall: 13200,
+  });
+  assert.equal(plan.reserve, 300);
+  assert.equal(plan.shortfall, 12900);
+  const final = project(
+    { ...book, opening: 600, entries: [{ ...book.entries[0], month: 11 }] },
+    profile,
+    11,
+  );
+  assert.deepEqual(catchUp(final, profile), {
+    extra: 0,
+    remaining: 200,
+    deposit: 0,
+    shortfall: 0,
+  });
+  const after = step(
+    book,
+    {
+      kind: "record",
+      month: 1,
+      saved: 100,
+      paid: 0,
+      settlements: [{ month: 0, amount: 400 }],
+    },
+    0,
+  );
+  assert.equal(project(after, { ...profile, premium: 0 }, 0).unpaid, 0);
+  assert.throws(() =>
+    step(
+      emptyBook(0),
+      { kind: "record", month: 0, opening: 0, saved: 0, paid: 0 },
+      0,
+    ),
   );
 });
