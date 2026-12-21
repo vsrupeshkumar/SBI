@@ -1,3 +1,4 @@
+import { pages } from "../pages";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -150,7 +151,11 @@ export function Editor({
         </ol>
         <div className="editor-trust">
           <ShieldCheck size={19} />
-          <p>Saved on the server for this browser session.</p>
+          <p>
+            {pages
+              ? "Saved only in this browser tab. Use sample data."
+              : "Saved on the server for this browser session."}
+          </p>
         </div>
       </div>
       <form

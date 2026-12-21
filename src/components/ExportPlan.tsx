@@ -1,3 +1,5 @@
+import { pages } from "../pages";
+import { report } from "../domain";
 import { useIncomePeriod } from "./IncomePeriod";
 import { periodLabel } from "../domain";
 import { useEffect, useRef, useState } from "react";
@@ -40,9 +42,13 @@ export function ExportPlan({
         start: String(period.start),
         end: String(period.end),
       });
-      const r = await fetch("/api/report?" + query, {
-        signal: AbortSignal.timeout(15000),
-      });
+      const r = pages
+        ? new Response(report(profile, shock, prepared, period), {
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+          })
+        : await fetch("/api/report?" + query, {
+            signal: AbortSignal.timeout(15000),
+          });
       if (!r.ok)
         throw new Error(
           r.status === 409
@@ -91,30 +97,32 @@ export function ExportPlan({
             (prepared ? " · Adjusted savings" : " · Original savings")
           : "Baseline forecast"}
       </p>
-      {(["pdf", "txt"] as const).map((f) => (
-        <button
-          key={f}
-          onClick={() => download(f)}
-          className="format-option"
-          disabled={busy}
-        >
-          {f === "pdf" ? <FileType2 /> : <FileText />}
-          <span>
-            <b>{f === "pdf" ? "Download PDF" : "Download text file"}</b>
-            <small>
-              {f === "pdf"
-                ? "One A4 page without your name or city"
-                : "Full calculation notes and household details"}
-            </small>
-          </span>
-          <Download size={18} />
-        </button>
-      ))}
+      {(["pdf", "txt"] as const)
+        .filter((f) => !pages || f === "txt")
+        .map((f) => (
+          <button
+            key={f}
+            onClick={() => download(f)}
+            className="format-option"
+            disabled={busy}
+          >
+            {f === "pdf" ? <FileType2 /> : <FileText />}
+            <span>
+              <b>{f === "pdf" ? "Download PDF" : "Download text file"}</b>
+              <small>
+                {f === "pdf"
+                  ? "One A4 page without your name or city"
+                  : "Full calculation notes and household details"}
+              </small>
+            </span>
+            <Download size={18} />
+          </button>
+        ))}
       <div className="note">
         <LockKeyhole size={16} />
         <span>
-          Both files include your monthly income and family checklist. Keep them
-          private.
+          {pages ? "This file includes" : "Both files include"} your monthly
+          income and family checklist. Keep them private.
         </span>
       </div>
       {busy && <p role="status">Preparing download…</p>}

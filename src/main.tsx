@@ -1,3 +1,4 @@
+import { pages, browserRequest, clearDemo } from "./pages";
 import { Answers } from "./components/Answers";
 import { Comparison, CompareLink } from "./components/Comparison";
 import { todayParts, project } from "./tracker";
@@ -78,6 +79,7 @@ function currentPage(): Page {
     : "overview";
 }
 async function request(path: string, options?: RequestInit) {
+  if (pages) return browserRequest(path, options);
   const r = await fetch(path, {
     signal: AbortSignal.timeout(12000),
     redirect: "error",
@@ -306,6 +308,20 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
         </div>
       </header>
       <main className="container" tabIndex={-1} key={page}>
+        {pages && (
+          <p style={{ padding: "12px 0", fontSize: 14 }}>
+            Public demo · Use sample figures. Planner records stay in this tab.{" "}
+            <button
+              className="text-link"
+              onClick={() => {
+                if (confirm("Clear this tab’s household and tracker records?"))
+                  clearDemo();
+              }}
+            >
+              Clear demo data
+            </button>
+          </p>
+        )}
         {error && (
           <div className="error" role="alert">
             {error}
@@ -929,18 +945,20 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
           </div>
         )}
         {page === "insights" && <Insights />}
-        <History
-          key={"history-" + revision}
-          revision={revision}
-          request={request}
-          apply={(p, r) => {
-            setProfile(p);
-            setRevision(r);
-            setPrepared(false);
-            setGapOnly(false);
-            notify("Selected fields restored in revision " + r);
-          }}
-        />
+        {!pages && (
+          <History
+            key={"history-" + revision}
+            revision={revision}
+            request={request}
+            apply={(p, r) => {
+              setProfile(p);
+              setRevision(r);
+              setPrepared(false);
+              setGapOnly(false);
+              notify("Selected fields restored in revision " + r);
+            }}
+          />
+        )}
         <footer>
           <span className="brand">
             <Brand />
@@ -1072,11 +1090,19 @@ function Insights() {
         </p>
       </section>
       <div className="pitch-downloads">
-        <a className="button secondary" href="/api/pitch" download>
+        <a
+          className="button secondary"
+          href={pages ? "./PITCH.md" : "/api/pitch"}
+          download
+        >
           <Download size={15} />
           Download pitch notes
         </a>
-        <a className="button secondary" href="/api/research" download>
+        <a
+          className="button secondary"
+          href={pages ? "./RESEARCH.md" : "/api/research"}
+          download
+        >
           <BookOpen size={15} />
           Research brief & sources
         </a>

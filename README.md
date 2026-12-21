@@ -2,6 +2,12 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## GitHub Pages demo
+
+[Open Saath](https://vsrupeshkumar.github.io/SBI/) or jump to the [household dashboard](https://vsrupeshkumar.github.io/SBI/#overview). Use sample data. The Pages build stores the household and tracker in session storage for the current tab. Reloading retains them. Use **Clear demo data** to erase those records. The language preference is separate. The Node deployment provides server history and PDF generation. The Pages build includes text reports and CSV downloads.
+
+Build with `npm run build:pages` on Linux using Node 24 after `npm ci`. Serve the resulting `dist/` at `/SBI/` and set `PAGES_TEST_URL` to the directory URL including its trailing slash when running `npm run test:e2e -- pages.spec.ts`. Publish only the contents of this build, including `.nojekyll`, at the root of the `gh-pages` branch. Pushing source to `main` alone does not update the public demo. Run `npm run build` again before serving the Node version.
+
 ## Ask about your plan
 
 On **Overview**, choose a question in **Ask about your plan**. Switch the panel between English and Hindi, choose a continuous income reduction period and adjust its percentage. The cash-flow chart shares those controls. This guided calculator runs in your browser without an external AI service.
