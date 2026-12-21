@@ -16,6 +16,8 @@ import { FamilyCard } from "./FamilyCard";
 import { CashFlow } from "./CashFlow";
 
 export function Overview({
+  tracker,
+  recorded,
   profile,
   onEdit,
   onNavigate,
@@ -25,6 +27,8 @@ export function Overview({
   setN,
 }: {
   profile: Profile;
+  tracker: React.ReactNode;
+  recorded?: ReturnType<typeof import("../tracker").project>;
   onEdit: () => void;
   onNavigate: (page: "planner" | "family" | "payday") => void;
   onMonth: (i: number) => void;
@@ -72,13 +76,23 @@ export function Overview({
             <Sunrise size={25} /> <span>Namaste, {profile.name} family</span>
           </div>
           <h1>
-            {!profile.premium ? (
+            {recorded?.unpaid ? (
+              <>
+                Review{" "}
+                <em className="short">{compact(recorded.unpaid)} unpaid.</em>
+              </>
+            ) : recorded?.shortfall ? (
+              <>
+                Projected gap{" "}
+                <em className="short">{compact(recorded.shortfall)}.</em>
+              </>
+            ) : !profile.premium ? (
               <>
                 Set your monthly
                 <br />
                 <em>premium.</em>
               </>
-            ) : gap ? (
+            ) : !recorded && gap ? (
               <>
                 Your plan is
                 <br />
@@ -93,7 +107,15 @@ export function Overview({
             )}
           </h1>
           <p>
-            {!profile.premium ? (
+            {recorded ? (
+              <>
+                Your latest recorded reserve is{" "}
+                <b>{rupees(recorded.reserve)}</b>.{" "}
+                {recorded.unpaid
+                  ? "Confirm payment status with your insurer."
+                  : "Your tracker recalculates the remaining deposits."}
+              </>
+            ) : !profile.premium ? (
               "Enter your premium to see how much to set aside."
             ) : gap ? (
               <>
@@ -107,6 +129,9 @@ export function Overview({
               </>
             )}
           </p>
+          {recorded && profile.premium > 0 && (
+            <small>Baseline monthly forecast</small>
+          )}
           {profile.premium > 0 && (
             <div className="year-strip" aria-label="Monthly premium forecast">
               {plan.rows.map((r, i) => (
@@ -130,17 +155,23 @@ export function Overview({
             </div>
           )}
           <div className="hero-actions">
-            <button
-              className="button primary"
-              onClick={profile.premium ? () => onNavigate("planner") : onEdit}
-            >
-              {!profile.premium
-                ? "Set premium"
-                : gap
-                  ? "Review gaps"
-                  : "View premium plan"}
-              <ArrowRight size={18} />
-            </button>
+            {recorded ? (
+              <a className="button primary" href="#track">
+                Review tracker <ArrowRight size={18} />
+              </a>
+            ) : (
+              <button
+                className="button primary"
+                onClick={profile.premium ? () => onNavigate("planner") : onEdit}
+              >
+                {!profile.premium
+                  ? "Set premium"
+                  : gap
+                    ? "Review gaps"
+                    : "View premium plan"}
+                <ArrowRight size={18} />
+              </button>
+            )}
             <button className="text-link" onClick={onEdit}>
               <Pencil size={16} />
               Edit household
@@ -166,6 +197,7 @@ export function Overview({
           </button>
         ))}
       </section>
+      {tracker}
       <a className="job-launch" href="#switch">
         <ShieldCheck size={19} /> Changing jobs? Check what happens to your life
         cover <ArrowRight size={16} />

@@ -1,3 +1,5 @@
+import { todayParts, project } from "./tracker";
+import { Tracker, TrackLink, useBook } from "./components/Tracker";
 import { HouseholdGuide } from "./components/HouseholdGuide";
 import type { Scenario } from "./components/SaveScenario";
 import { label as fieldLabel } from "./history";
@@ -49,7 +51,13 @@ import "./calendar.css";
 import { rupees } from "./format";
 
 type Page =
-  "payday" | "calendar" | "overview" | "planner" | "family" | "insights";
+  | "track"
+  | "payday"
+  | "calendar"
+  | "overview"
+  | "planner"
+  | "family"
+  | "insights";
 const nav = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "planner", label: "Premium planner", icon: ChartNoAxesCombined },
@@ -59,7 +67,9 @@ const nav = [
 ] as const;
 function currentPage(): Page {
   const hash = window.location.hash.slice(1);
-  return hash === "payday" || nav.some((item) => item.id === hash)
+  return hash === "track" ||
+    hash === "payday" ||
+    nav.some((item) => item.id === hash)
     ? (hash as Page)
     : "overview";
 }
@@ -114,6 +124,12 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
   const [profile, setProfile] = useState<Profile | null>(null),
     [revision, setRevision] = useState(0),
     [page, setPage] = useState<Page>(currentPage);
+  const { book } = useBook(
+    request,
+    todayParts().year,
+    revision,
+    !!profile && (page === "overview" || page === "calendar"),
+  );
   const [paydays, setPaydays] = useState(defaultPaydays);
   const [month, selectMonth] = useState(0);
   const [gapOnly, setGapOnly] = useState(false);
@@ -244,7 +260,11 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
               <button
                 key={item.id}
                 aria-current={
-                  (page === "payday" ? "planner" : page) === item.id
+                  (page === "track"
+                    ? "calendar"
+                    : page === "payday"
+                      ? "planner"
+                      : page) === item.id
                     ? "page"
                     : undefined
                 }
@@ -259,7 +279,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             <span className="sample">
               {profile.example ? "Sample plan" : profile.city}
             </span>
-            {page !== "payday" && (
+            {page !== "payday" && page !== "track" && (
               <button
                 className="button secondary export"
                 disabled={busy}
@@ -300,7 +320,16 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             edit={() => setEdit(true)}
           />
         )}
-        {page !== "overview" && page !== "payday" && (
+        {page === "track" && (
+          <Tracker
+            key={"ledger-" + revision}
+            request={request}
+            profile={profile}
+            revision={revision}
+            edit={() => setEdit(true)}
+          />
+        )}
+        {page !== "overview" && page !== "payday" && page !== "track" && (
           <div className="page-heading">
             <div>
               <span className="eyebrow">
@@ -326,6 +355,10 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
         )}
         {page === "overview" && (
           <Overview
+            recorded={
+              book?.entries.length ? project(book, profile, 0) : undefined
+            }
+            tracker={<TrackLink profile={profile} book={book} />}
             n={previewDip}
             setN={setPreviewDip}
             profile={profile}
@@ -345,6 +378,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             }}
           />
         )}
+        {page === "calendar" && <TrackLink profile={profile} book={book} />}
         {page === "calendar" && (
           <SavingsCalendar
             plan={result}
@@ -865,7 +899,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
         )}
         {page === "insights" && <Insights />}
         <History
-          key={revision}
+          key={"history-" + revision}
           revision={revision}
           request={request}
           apply={(p, r) => {
@@ -893,7 +927,11 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
             key={item.id}
             aria-label={item.label}
             aria-current={
-              (page === "payday" ? "planner" : page) === item.id
+              (page === "track"
+                ? "calendar"
+                : page === "payday"
+                  ? "planner"
+                  : page) === item.id
                 ? "page"
                 : undefined
             }

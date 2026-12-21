@@ -2,6 +2,17 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## Track premiums as you go
+
+Open `/#track` on the running server. Select a year and a first month. Verify the opening reserve, then record consecutive months through the current month in India. Enter whole rupees. Include money paid directly from income in both the amount added and the amount paid so the reserve stays accurate.
+
+- The tracker keeps example and personal records separate for each year. Check the opening balance when starting a new year. Edit the first entry to correct it. Every correction must leave enough cash for all later recorded payments. Only the latest entry can be removed.
+- The overview flags unpaid amounts for the current year. To record a late payment, correct the corresponding entry. The forecast does not automatically collect past shortfalls.
+- Saved entries retain the premium due when recorded. The remaining schedule uses the latest household figures and up to 20% of monthly income left after expenses. It minimises the largest planned deposit while funding as much as possible by each deadline. The income reduction slider tests a scenario without changing the household.
+- The CSV distinguishes recorded figures from projections and contains financial amounts. Keep it private. Calendar reminders skip recorded months and past dates. Amounts are opt-in.
+
+The English tracker uses self-reported data. It cannot verify coverage, send payments or check bank balances. Access depends on the browser session cookie. The server retains plaintext SQLite revisions, including corrected or removed entries. Use sample figures for demonstrations.
+
 ## How many bills can your family pay before a claim arrives?
 
 On the job change page, expand **What if a claim takes longer?**. With Asha’s example and a six-month target, choose **Current job**. Change the workplace delay from zero to six. Savings cover the first four bills. The fifth bill is the first missed one, and the sixth brings the cash gap to ₹20,000. The eventual eligible benefit covers that amount. Now compare **Between jobs**. The same ₹20,000 remains missing because there is no workplace payout in that period.

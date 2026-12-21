@@ -1,3 +1,4 @@
+import { tracker } from "./tracker.js";
 import { history } from "./history.js";
 import { validPeriod, defaultPeriod } from "../src/domain.js";
 import { planPdf } from "./pdf.js";
@@ -60,6 +61,7 @@ app.get("/api/household", (_req, res) => {
   });
 });
 history(app, db);
+tracker(app, db);
 app.get("/api/report", async (req, res) => {
   const shock = Number(req.query.shock || 0);
   const readMonth = (key: "start" | "end") => {

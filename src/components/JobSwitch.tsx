@@ -1177,6 +1177,16 @@ export function JobSwitch({
               )}
         </div>
         <NextDebit t={t} />
+        {!offline && (
+          <a className="job-launch" href="#track">
+            <CalendarDays size={18} />
+            {t(
+              "Track monthly savings and premium payments",
+              "मासिक बचत और प्रीमियम भुगतान दर्ज करें",
+            )}{" "}
+            <ArrowRight size={16} />
+          </a>
+        )}
         <details className="job-tools">
           <summary>
             <BriefcaseBusiness size={20} />
