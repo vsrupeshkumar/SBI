@@ -1,0 +1,1 @@
+import{C as e,n as t,t as n}from"./style-it5OCij_.js";var r=n(),i=e();r.createRoot(document.getElementById(`root`)).render(i.jsx(t,{present:!0}));
