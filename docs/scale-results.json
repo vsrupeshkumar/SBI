@@ -1,0 +1,31 @@
+{
+  "environment": "Local SQLite, one sequential reader, 100 warmups per query, no network",
+  "rowsPerTable": 1000000,
+  "node": "v24.22.3",
+  "queries": [
+    {
+      "label": "Household",
+      "queryPlan": "SEARCH plans USING INDEX sqlite_autoindex_plans_1 (owner=?)",
+      "reads": 2000,
+      "p50ms": 0.010588000001007458,
+      "p95ms": 0.028662000000622356,
+      "p99ms": 0.1196749999999156
+    },
+    {
+      "label": "Participant page plus lookahead",
+      "queryPlan": "SEARCH participants USING INDEX participants_owner (owner=? AND rowid<?)",
+      "reads": 2000,
+      "p50ms": 0.05996400000003632,
+      "p95ms": 0.16548399999919639,
+      "p99ms": 0.26619899999968766
+    },
+    {
+      "label": "Survey",
+      "queryPlan": "SEARCH plus_interest USING INDEX sqlite_autoindex_plus_interest_1 (owner=?)",
+      "reads": 2000,
+      "p50ms": 0.009196999999403488,
+      "p95ms": 0.016718000000764732,
+      "p99ms": 0.10264699999970617
+    }
+  ]
+}

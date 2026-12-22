@@ -10,7 +10,9 @@ export default {
         headers: {
           "Content-Type": item[1],
           "X-Content-Type-Options": "nosniff",
-          "Cache-Control": "no-cache",
+          "Cache-Control": path.startsWith("/assets/")
+            ? "public, max-age=31536000, immutable"
+            : "no-cache",
         },
       });
     if (

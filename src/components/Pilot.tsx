@@ -183,9 +183,17 @@ type Participant = {
   rating: number;
   result: string | null;
 };
-async function study(body?: object) {
+type Batch = { items: Participant[]; next: number | null };
+function scores(data: Participant[]): RecordRow[] {
+  return data
+    .filter((p) => p.result)
+    .map((p) => ({ arm: p.arm, before: p.rating, ...JSON.parse(p.result!) }));
+}
+async function study(body?: object, before?: number, totals = false) {
   const res = await fetch(
-    "/api/participants",
+    totals
+      ? "/api/study-totals"
+      : "/api/participants" + (before ? "?before=" + before : ""),
     body
       ? {
           method: "POST",
@@ -206,24 +214,55 @@ export function Pilot() {
   const [code, identify] = useState("");
   const [busy, wait] = useState(cloud),
     [error, fail] = useState("");
+  const [next, setNext] = useState<number | null>(null);
+  const [history, remember] = useState<number[]>([]);
+  const [summary, summarize] = useState<
+    { arm: Arm; completed: number; movement: number; correct: number }[] | null
+  >(null);
   function show(data: Participant[]) {
     list(data);
-    record(
-      data
-        .filter((p) => p.result)
-        .map((p) => ({
-          arm: p.arm,
-          before: p.rating,
-          ...JSON.parse(p.result!),
-        })),
-    );
+    record(scores(data));
+    summarize(null);
+  }
+  async function loadPage(stack: number[]) {
+    wait(true);
+    fail("");
+    try {
+      const page: Batch = await study(undefined, stack.at(-1));
+      show(page.items);
+      setNext(page.next);
+      remember(stack);
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  async function allResults(download: boolean) {
+    if (!cloud) return exportRows(rows);
+    wait(true);
+    fail("");
+    try {
+      if (!download) {
+        summarize(await study(undefined, undefined, true));
+        return;
+      }
+      const complete: RecordRow[] = [];
+      let before: number | undefined;
+      do {
+        const page: Batch = await study(undefined, before);
+        complete.push(...scores(page.items));
+        before = page.next ?? undefined;
+      } while (before);
+      exportRows(complete);
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
   }
   useEffect(() => {
-    if (cloud)
-      study()
-        .then(show)
-        .catch((e) => fail(e.message))
-        .finally(() => wait(false));
+    if (cloud) void loadPage([]);
   }, []);
   async function update(stage: string, result?: object) {
     if (busy) return;
@@ -236,14 +275,14 @@ export function Pilot() {
         rating: before + 1,
         result,
       });
-      const remaining = participants.filter((p) => p.code !== code);
+
       if (stage === "withdraw") {
-        show(remaining);
+        await loadPage([]);
         clear();
         go("host");
         return;
       }
-      show([row, ...remaining]);
+      if (stage === "done") await loadPage([]);
       assign(row.arm);
       rate(row.rating - 1);
       go(row.stage);
@@ -254,6 +293,9 @@ export function Pilot() {
     }
   }
   const [rows, record] = useState<RecordRow[]>([]);
+  const completed = summary
+    ? summary.reduce((s, r) => s + r.completed, 0)
+    : rows.length;
   const [step, setStep] = useState<"host" | "start" | "read" | "quiz" | "done">(
     "host",
   );
@@ -336,15 +378,28 @@ export function Pilot() {
               </button>
               <button
                 className="button secondary"
-                disabled={!rows.length}
-                onClick={() => exportRows(rows)}
+                disabled={busy || (!cloud && !rows.length)}
+                onClick={() => void allResults(true)}
               >
                 <Download size={15} /> Export results
               </button>
             </div>
+            {cloud && (next || history.length > 0) && (
+              <button
+                className="text-link"
+                disabled={busy}
+                onClick={() =>
+                  summary ? summarize(null) : void allResults(false)
+                }
+              >
+                {summary
+                  ? "Show page totals"
+                  : "Calculate totals across all pages"}
+              </button>
+            )}
             <h2>
-              {rows.length} completed{" "}
-              {rows.length === 1 ? "session" : "sessions"}
+              {cloud && (summary ? "All pages · " : "This page · ")}
+              {completed} completed {completed === 1 ? "session" : "sessions"}
             </h2>
             <div className="table-scroll">
               <table>
@@ -357,23 +412,24 @@ export function Pilot() {
                 </thead>
                 <tbody>
                   {(["summary", "interactive"] as const).map((a) => {
+                    const aggregate = summary?.find((r) => r.arm === a);
                     const seen = rows.filter((r) => r.arm === a);
-                    const correct = seen.filter(
-                      (r) => r.days && r.months && r.action,
-                    ).length;
+                    const count = aggregate?.completed ?? seen.length;
+                    const correct =
+                      aggregate?.correct ??
+                      seen.filter((r) => r.days && r.months && r.action).length;
                     return (
                       <tr key={a}>
                         <td>{a === "summary" ? "Summary" : "Interactive"}</td>
+                        <td>{count ? correct + " / " + count : "—"}</td>
                         <td>
-                          {seen.length ? correct + " / " + seen.length : "—"}
-                        </td>
-                        <td>
-                          {seen.length
+                          {count
                             ? (
-                                seen.reduce(
-                                  (s, r) => s + r.after - r.before,
-                                  0,
-                                ) / seen.length
+                                (aggregate?.movement ??
+                                  seen.reduce(
+                                    (s, r) => s + r.after - r.before,
+                                    0,
+                                  )) / count
                               ).toFixed(2) + " pts"
                             : "—"}
                         </td>
@@ -453,6 +509,25 @@ export function Pilot() {
                   </div>
                 ) : (
                   <p>No participants yet.</p>
+                )}
+                {(next || history.length > 0) && (
+                  <div className="pilot-actions">
+                    <button
+                      className="button secondary"
+                      disabled={busy || !history.length}
+                      onClick={() => loadPage(history.slice(0, -1))}
+                    >
+                      Newer
+                    </button>{" "}
+                    Page {history.length + 1}{" "}
+                    <button
+                      className="button secondary"
+                      disabled={busy || !next}
+                      onClick={() => next && loadPage([...history, next])}
+                    >
+                      Older
+                    </button>
+                  </div>
                 )}
                 <a className="text-link" href="#overview">
                   Return to my plan

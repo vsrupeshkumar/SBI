@@ -1,0 +1,61 @@
+.plus {
+  margin: 24px 0;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.plus summary {
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 650;
+}
+.plus summary span {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--teal);
+  margin-left: 8px;
+}
+.plus fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.plus legend,
+.plus b {
+  font-weight: 650;
+  margin: 12px 0 6px;
+}
+.plus label,
+.plus-prices {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plus input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+.plus-prices {
+  flex-wrap: wrap;
+}
+.plus-prices [aria-pressed] {
+  border: 1px solid #b0c9c6;
+  border-radius: 12px;
+  padding: 12px;
+}
+.plus-prices [aria-pressed="true"] {
+  background: #105445;
+  color: white;
+}
+.plus small,
+.plus p,
+.plus [role="status"] {
+  line-height: 1.55;
+  max-width: 68ch;
+  margin-top: 10px;
+}

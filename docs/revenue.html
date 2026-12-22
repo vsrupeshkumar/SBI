@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saath • Subscription planning</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: clamp(18px, 5vw, 64px);
+      max-width: 1110px;
+      background: #f4f7f6;
+      color: #112f48;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    h1 {
+      font: normal clamp(34px, 5vw, 55px)/1.08 Georgia;
+      margin: 14px 0;
+    }
+    small {
+      font-size: 14px;
+    }
+    header b {
+      color: #096051;
+      letter-spacing: 0.1em;
+    }
+    header p,
+    footer {
+      max-width: 76ch;
+    }
+    main,
+    section {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      margin: 26px 0;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input,
+    button {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+      border: 1px solid #cbded8;
+    }
+    button {
+      cursor: pointer;
+    }
+    article {
+      padding: 20px;
+      border-radius: 16px;
+      background: #12354c;
+      color: white;
+    }
+    article strong {
+      display: block;
+      font-size: clamp(22px, 3vw, 31px);
+      overflow-wrap: anywhere;
+      color: #aff1d6;
+    }
+    div {
+      overflow: auto;
+    }
+    table {
+      width: 100%;
+      white-space: nowrap;
+      background: white;
+      border-radius: 16px;
+      padding: 12px;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 12px;
+    }
+    th:first-child {
+      text-align: left;
+    }
+    tr + tr > * {
+      border-top: 1px solid #d8e5df;
+    }
+    footer {
+      margin-top: 25px;
+      font-size: 14px;
+    }
+    #error {
+      color: #963902;
+    }
+  </style>
+  <header>
+    <b>SAATH / SCENARIO PLANNER</b>
+    <h1>What would it take to reach your target?</h1>
+    <p>
+      Change the assumptions to explore monthly subscription revenue. This
+      worksheet runs locally. It has no access to accounts, survey responses or
+      billing records.
+    </p>
+  </header>
+  <form>
+    <main>
+      <label
+        >Monthly target (₹)<input
+          name="goal"
+          value="1000000"
+          type="number"
+          min="1"
+          max="100000000000"
+          required
+      /></label>
+      <label
+        >Monthly price (₹)<input
+          name="price"
+          value="199"
+          type="number"
+          min="1"
+          max="100000"
+          required
+      /></label>
+      <label
+        >Active accounts<input
+          name="users"
+          value="1000000"
+          type="number"
+          min="0"
+          max="1000000000"
+          required
+      /></label>
+      <label
+        >Paying share (%)<input
+          name="share"
+          value="1"
+          type="number"
+          min="0"
+          max="100"
+          step=".01"
+          required
+      /></label>
+      <label
+        >Monthly paid churn (%)<input
+          name="churn"
+          value="3"
+          type="number"
+          min="0"
+          max="100"
+          step=".01"
+          required
+      /></label>
+      <label
+        >New paid accounts / month<input
+          name="adds"
+          value="500"
+          type="number"
+          min="0"
+          max="100000000"
+          required
+      /></label>
+    </main>
+    <button type="reset">Reset example</button>
+  </form>
+  <p id="error" role="alert"></p>
+  <output aria-live="polite"></output>
+  <footer>
+    Gross monthly recurring revenue (MRR) excludes one-time sales. Prices and
+    conversion rates are hypothetical. Fees, taxes, refunds, acquisition costs
+    and discounts are excluded. Replacement counts round up. The projection
+    applies churn to existing subscribers before new paid accounts join and
+    assumes sufficient acquisition each month.
+  </footer>
+  <script>
+    const form = document.querySelector("form"),
+      out = document.querySelector("output");
+    const fmt = (n) => n.toLocaleString("en-IN"),
+      rs = (n) => "₹" + fmt(n);
+    function render() {
+      const invalid = !form.checkValidity();
+      document.querySelector("#error").textContent = invalid
+        ? "Check the highlighted inputs. Enter whole counts and up to two decimal places for percentages."
+        : "";
+      if (invalid) {
+        out.innerHTML = "";
+        return;
+      }
+      const [goal, price, users, share, churn, adds] = Array.from(
+        new FormData(form).values(),
+        Number,
+      );
+      const paying = Math.floor((users * Math.round(share * 100)) / 10000),
+        target = Math.ceil(goal / price);
+      const metric = (v, k) =>
+        "<article>" + k + "<strong>" + v + "</strong></article>";
+      const rows = [...new Set([99, 199, 299, price])]
+        .sort((a, b) => a - b)
+        .map((p) => {
+          const n = Math.ceil(goal / p);
+          return (
+            "<tr><th>" +
+            rs(p) +
+            "</th><td>" +
+            fmt(n) +
+            "</td><td>" +
+            rs(n * p) +
+            "</td><td>" +
+            fmt(Math.ceil((n * Math.round(churn * 100)) / 10000)) +
+            "</td></tr>"
+          );
+        })
+        .join("");
+      let count = paying,
+        hit = paying >= target ? 0 : null;
+      for (let i = 1; i <= 12; i++) {
+        count = count * (1 - churn / 100) + adds;
+        if (hit === null && count >= target) hit = i;
+      }
+      out.innerHTML =
+        "<section>" +
+        metric(rs(paying * price), "Illustrative MRR today") +
+        metric(fmt(target), "Paying accounts needed") +
+        metric(rs(Math.round(count * price)), "Expected MRR in month 12") +
+        "</section><p>" +
+        (hit === 0
+          ? "The starting scenario meets the target."
+          : hit === null
+            ? "The projected MRR stays below target for 12 months."
+            : "Projected target reached in month " + hit + ".") +
+        " At the chosen price, " +
+        (share
+          ? fmt(Math.ceil((target * 10000) / Math.round(share * 100))) +
+            " active accounts would be needed at the selected paying share."
+          : "a zero paying share cannot produce revenue from active accounts.") +
+        "</p><div><table><thead><tr><th>Price</th><th>Required payers</th><th>MRR at target count</th><th>Replace each month</th></tr></thead><tbody>" +
+        rows +
+        "</tbody></table></div>";
+    }
+    form.oninput = render;
+    form.onreset = () => setTimeout(render, 0);
+    render();
+  </script>
+</html>

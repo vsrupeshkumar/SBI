@@ -12,9 +12,30 @@ A working life-cover continuity planner built for an SBI Life IdeationX 3.0 conc
 
 The hosted Worker relies on Sites to authenticate visitors and inject the site-scoped account ID. Never expose this Worker behind a proxy that accepts identity headers from clients. D1 stores estimates, payment entries and study results. Use estimates only and avoid sensitive identifiers. The hosted planner supports text and CSV downloads. The standalone Node edition has separate session-based storage, history and PDF reports.
 
+### Demand and growth
+
+On the hosted Overview, expand **Help shape Saath Plus** to submit, update or remove an optional preference. A signed-in account can select one proposed feature and one price, including free only. Responses are self-selected and replace earlier choices. No checkout, invoice, notification or subscription is created. The service stores the account identifier, choice and update time separately from financial records. There is no public results endpoint.
+
+With authorized database access, review aggregate counts using the following query. Avoid exporting account identifiers. Count responses as stated preferences only. Conversion requires actual subscription events and an eligible population.
+
+```sql
+SELECT feature, price, count(*) AS responses
+FROM plus_interest
+GROUP BY feature, price
+ORDER BY feature, price;
+```
+
+Open [the revenue worksheet](docs/revenue.html) in a browser to change assumptions. For a target of ₹10 lakh per month at ₹199, the minimum is 5,026 paying accounts. If 1% of active accounts pay, that takes 502,600 active accounts. At 3% monthly churn, plan to replace about 151 paying accounts each month just to maintain that level. Real revenue needs a merchant account, billing, cancellation, refund and reconciliation flows.
+
+### Capacity checks
+
+Run `npm run benchmark:scale` with at least 1 GB of free temporary disk. It creates an isolated SQLite database with a million synthetic rows in each of three tables, checks the query plans, records 2,000 sequential reads per query after warmup and removes the temporary database. [Measured timings](docs/scale-results.json) exclude HTTP, authentication, concurrent users, writes and hosted D1 latency.
+
+The study shows 25 sessions per page. **Calculate totals across all pages** aggregates one facilitator’s completed sessions in SQL. CSV export deliberately reads every page and assembles the file in browser memory. Concurrent edits can affect its contents. A production rollout still needs a separate staging load test with mixed reads and writes, hosted storage and throughput checks, and a bounded export job for large studies.
+
 ### Hosted build
 
-Use a Sites checkout with a project-specific `.openai/hosting.json` and D1 binding `DB`. Run `npm run build:cloud`. Package the manifest, `dist/server` and the root `drizzle/` directory with its journal. Verify the live database contains `plans` and `participants` after deployment. The Worker serves the application bundle and uses the GitHub Pages site for public images, fonts and the offline shell.
+Use a Sites checkout with a project-specific `.openai/hosting.json` and D1 binding `DB`. Run `npm run build:cloud`. Package the manifest, `dist/server` and the root `drizzle/` directory with its journal. Verify the live database contains `plans`, `participants` and `plus_interest` after deployment. The Worker serves the application bundle and uses the GitHub Pages site for public images, fonts and the offline shell.
 
 ## GitHub Pages demo
 

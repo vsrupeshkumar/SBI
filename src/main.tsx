@@ -1,3 +1,4 @@
+import { Plus } from "./components/Plus";
 import { Welcome, Progress, logout } from "./components/Welcome";
 import { cloud, hosted, pages, browserRequest, clearDemo } from "./pages";
 import { Answers } from "./components/Answers";
@@ -1033,6 +1034,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
           </div>
         )}
         {page === "insights" && <Insights />}
+        {cloud && page === "overview" && <Plus />}
         {!pages && !cloud && (
           <History
             key={"history-" + revision}

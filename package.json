@@ -18,7 +18,8 @@
     "benchmark": "tsx scripts/benchmark.ts",
     "rollback": "tsx scripts/rollback.ts",
     "build:pages": "npm run typecheck && vite build --mode pages && npm run build:offline && cp docs/PITCH.md docs/RESEARCH.md dist/ && touch dist/.nojekyll",
-    "build:cloud": "npm run typecheck && vite build --mode cloud && node cloud/build.mjs"
+    "build:cloud": "npm run typecheck && vite build --mode cloud && node cloud/build.mjs",
+    "benchmark:scale": "tsx scripts/scale.ts"
   },
   "keywords": [],
   "author": "",

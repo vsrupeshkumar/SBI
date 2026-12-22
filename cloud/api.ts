@@ -1,3 +1,6 @@
+import { studyTotals } from "./queries";
+import { responseSchema } from "../src/plus";
+import { participantPage, householdRead, interestRead } from "./queries";
 import { profileSchema } from "../src/domain";
 import {
   advance,
@@ -49,19 +52,56 @@ export async function api(request: Request, db: DB) {
     const raw = get ? "" : await request.text();
     if (raw.length > 16000)
       return response({ error: "Request too large." }, 413);
-    const input = get ? null : JSON.parse(raw);
-    if (path === "/api/participants") {
+    const input = get || request.method === "DELETE" ? null : JSON.parse(raw);
+    if (
+      !get &&
+      request.method !== "DELETE" &&
+      (!input || typeof input !== "object")
+    )
+      return response({ error: "Invalid input." }, 400);
+    if (request.method === "DELETE" && path !== "/api/plus")
+      return response({ error: "Invalid method." }, 405);
+    if (path === "/api/plus") {
       if (get)
-        return response(
-          (
-            await db
-              .prepare(
-                "SELECT code,arm,stage,rating,result FROM participants WHERE owner=? ORDER BY rowid DESC",
-              )
-              .bind(owner)
-              .all()
-          ).results,
-        );
+        return response({
+          choice: await db.prepare(interestRead).bind(owner).first(),
+        });
+      if (request.method === "DELETE") {
+        await db
+          .prepare("DELETE FROM plus_interest WHERE owner=?")
+          .bind(owner)
+          .run();
+        return response({ choice: null });
+      }
+      if (request.method !== "POST")
+        return response({ error: "Use POST." }, 405);
+      const choice = responseSchema.parse(input);
+      await db
+        .prepare(
+          "INSERT INTO plus_interest(owner,feature,price) VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET feature=excluded.feature, price=excluded.price, updated=CURRENT_TIMESTAMP WHERE feature<>excluded.feature OR price<>excluded.price",
+        )
+        .bind(owner, choice.feature, choice.price)
+        .run();
+      return response({ choice });
+    }
+    if (get && path === "/api/study-totals")
+      return response(
+        (await db.prepare(studyTotals).bind(owner).all()).results,
+      );
+    if (path === "/api/participants") {
+      if (get) {
+        const before =
+          url.searchParams.get("before") ?? String(Number.MAX_SAFE_INTEGER);
+        if (!/^[1-9][0-9]*$/.test(before) || !Number.isSafeInteger(+before))
+          return response({ error: "Invalid cursor." }, 400);
+        const rows = (
+          await db.prepare(participantPage).bind(owner, +before).all()
+        ).results as { cursor: number }[];
+        return response({
+          items: rows.slice(0, 25),
+          next: rows.length > 25 ? rows[24].cursor : null,
+        });
+      }
       const code = z.string().uuid().parse(input.code);
       if (input.stage === "read") {
         const rating = z.number().int().min(1).max(5).parse(input.rating);
@@ -110,7 +150,11 @@ export async function api(request: Request, db: DB) {
       return row?.stage === input.stage ? response(row) : conflict();
     }
     const row = await db
-      .prepare("SELECT profile,revision,books FROM plans WHERE owner=?")
+      .prepare(
+        path === "/api/household"
+          ? householdRead
+          : "SELECT profile,revision,books FROM plans WHERE owner=?",
+      )
       .bind(owner)
       .first<Row>();
     const revision = row?.revision ?? 0;
