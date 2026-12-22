@@ -2,9 +2,23 @@
 
 A working life-cover continuity planner built for an SBI Life IdeationX 3.0 concept. This independent prototype has no SBI Life affiliation or operational insurer integration.
 
+## Start here
+
+[Open the personal planner](https://saath-family-planner.recentgear1024.chatgpt.site/). Anyone with the link can see the welcome page and use **Job switch check**. Choose **Explore sample plan** to try the fictional household on GitHub Pages. Demo records do not transfer to an account.
+
+1. Choose **Log in with ChatGPT** and then **Start my plan**. Enter a nickname, household estimates, monthly income and policy figures. Save on step three. Unsaved setup steps do not sync.
+2. Return with the same account to see your plan. The overview tracks three milestones covering setup, a payment entry this year and the family checklist. Select a milestone to open the corresponding page.
+3. For a facilitated study, open **Participant study**. Use a dedicated facilitator account without personal financial records and supervise the device. Each consenting session gets a random code and one assigned explanation, A (summary) or B (interactive). Resume an interrupted example or quiz from the participant table. The table belongs to that facilitator. It does not combine results across accounts. Stopping before submission deletes the unfinished entry. Only submitted scores and ratings appear in the results export.
+
+The hosted Worker relies on Sites to authenticate visitors and inject the site-scoped account ID. Never expose this Worker behind a proxy that accepts identity headers from clients. D1 stores estimates, payment entries and study results. Use estimates only and avoid sensitive identifiers. The hosted planner supports text and CSV downloads. The standalone Node edition has separate session-based storage, history and PDF reports.
+
+### Hosted build
+
+Use a Sites checkout with a project-specific `.openai/hosting.json` and D1 binding `DB`. Run `npm run build:cloud`. Package the manifest, `dist/server` and the root `drizzle/` directory with its journal. Verify the live database contains `plans` and `participants` after deployment. The Worker serves the application bundle and uses the GitHub Pages site for public images, fonts and the offline shell.
+
 ## GitHub Pages demo
 
-[Open Saath](https://vsrupeshkumar.github.io/SBI/) or jump to the [household dashboard](https://vsrupeshkumar.github.io/SBI/#overview). Use sample data. The Pages build stores the household and tracker in session storage for the current tab. Reloading retains them. Use **Clear demo data** to erase those records. The language preference is separate. The Node deployment provides server history and PDF generation. The Pages build includes text reports and CSV downloads.
+[Open Saath](https://vsrupeshkumar.github.io/SBI/) or jump to the [household dashboard](https://vsrupeshkumar.github.io/SBI/?demo=1#overview). Use sample data. The Pages build stores the household and tracker in session storage for the current tab. Reloading retains them. Use **Clear demo data** to erase those records. The language preference is separate. The Node deployment provides server history and PDF generation. The Pages build includes text reports and CSV downloads.
 
 Build with `npm run build:pages` on Linux using Node 24 after `npm ci`. Serve the resulting `dist/` at `/SBI/` and set `PAGES_TEST_URL` to the directory URL including its trailing slash when running `npm run test:e2e -- pages.spec.ts`. Publish only the contents of this build, including `.nojekyll`, at the root of the `gh-pages` branch. Pushing source to `main` alone does not update the public demo. Run `npm run build` again before serving the Node version.
 
@@ -150,7 +164,7 @@ The invariant is opening reserve + total contributions − (total premiums − r
 
 ## Deployment and remaining limits
 
-This is a single-instance, session-scoped prototype, not a production insurance platform. There is no user sign-in, cross-device recovery, bank connection, policy verification, insurer notification, claim filing or payment movement. Clearing cookies loses access to that browser's saved plan. Anonymous rows do not yet have expiry/cleanup; production needs explicit retention, deletion, consent, account recovery, rate limits, encrypted storage/backups, monitoring and a licensed insurer partnership where applicable. Do not enter sensitive identifiers or documents.
+The standalone Node deployment is a single-instance, session-scoped prototype. It has no account sign-in or cross-device recovery. No edition connects to banks, verifies policies, notifies insurers, files claims or moves money. Clearing cookies loses access to that browser's saved plan. Anonymous rows do not yet have expiry/cleanup; production needs explicit retention, deletion, consent, account recovery, rate limits, encrypted storage/backups, monitoring and a licensed insurer partnership where applicable. Do not enter sensitive identifiers or documents.
 
 The private Cloud preview is configured to restart on wake. No public deployment, repository push or competition submission was performed.
 

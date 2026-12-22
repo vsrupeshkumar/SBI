@@ -1,4 +1,5 @@
-import { pages } from "../pages";
+const pages = demo || cloud;
+import { pages as demo, cloud } from "../pages";
 import { report } from "../domain";
 import { useIncomePeriod } from "./IncomePeriod";
 import { periodLabel } from "../domain";

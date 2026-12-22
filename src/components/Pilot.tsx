@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { cloud } from "../pages";
+import { useEffect, useState } from "react";
 import { ArrowRight, ArrowLeft, Download } from "lucide-react";
 import { compareJobs, coverBreak, firstJobExample } from "../transition";
 import "./pilot.css";
@@ -175,7 +176,83 @@ function exportRows(rows: RecordRow[]) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
+type Participant = {
+  code: string;
+  arm: Arm;
+  stage: "read" | "quiz" | "done";
+  rating: number;
+  result: string | null;
+};
+async function study(body?: object) {
+  const res = await fetch(
+    "/api/participants",
+    body
+      ? {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Saath-Request": "1",
+          },
+          body: JSON.stringify(body),
+        }
+      : { cache: "no-store" },
+  );
+  if (!res.ok)
+    throw Error("Could not sync study. Reload to see saved progress.");
+  return res.json();
+}
 export function Pilot() {
+  const [participants, list] = useState<Participant[]>([]);
+  const [code, identify] = useState("");
+  const [busy, wait] = useState(cloud),
+    [error, fail] = useState("");
+  function show(data: Participant[]) {
+    list(data);
+    record(
+      data
+        .filter((p) => p.result)
+        .map((p) => ({
+          arm: p.arm,
+          before: p.rating,
+          ...JSON.parse(p.result!),
+        })),
+    );
+  }
+  useEffect(() => {
+    if (cloud)
+      study()
+        .then(show)
+        .catch((e) => fail(e.message))
+        .finally(() => wait(false));
+  }, []);
+  async function update(stage: string, result?: object) {
+    if (busy) return;
+    wait(true);
+    fail("");
+    try {
+      const row: Participant = await study({
+        stage,
+        code,
+        rating: before + 1,
+        result,
+      });
+      const remaining = participants.filter((p) => p.code !== code);
+      if (stage === "withdraw") {
+        show(remaining);
+        clear();
+        go("host");
+        return;
+      }
+      show([row, ...remaining]);
+      assign(row.arm);
+      rate(row.rating - 1);
+      go(row.stage);
+    } catch (e) {
+      fail((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
   const [rows, record] = useState<RecordRow[]>([]);
   const [step, setStep] = useState<"host" | "start" | "read" | "quiz" | "done">(
     "host",
@@ -196,6 +273,10 @@ export function Pilot() {
     const [days, months, action] = questions.map(
       (q, i) => q.key === answers[i],
     );
+    if (cloud) {
+      void update("done", { after: answers[3] + 1, days, months, action });
+      return;
+    }
     record([
       ...rows,
       { arm, before: before + 1, after: answers[3] + 1, days, months, action },
@@ -213,6 +294,24 @@ export function Pilot() {
         <span>Understanding life cover</span>
       </div>
       <section className="card">
+        {busy && <p role="status">Saving or loading progress…</p>}
+        {error && (
+          <p role="alert">
+            {error} <button onClick={() => location.reload()}>Reload</button>
+          </p>
+        )}
+        {cloud && step !== "host" && (
+          <span className="eyebrow">
+            Participant {code.slice(0, 8)} ·{" "}
+            {step === "start"
+              ? "1 of 4"
+              : step === "read"
+                ? "2 of 4"
+                : step === "quiz"
+                  ? "3 of 4"
+                  : "Complete"}
+          </span>
+        )}
         {step === "host" && (
           <>
             <span className="eyebrow">Facilitator view · English</span>
@@ -224,7 +323,15 @@ export function Pilot() {
               questions about a different household.
             </p>
             <div className="pilot-actions">
-              <button className="button primary" onClick={() => go("start")}>
+              <button
+                className="button primary"
+                disabled={busy || !!error}
+                onClick={() => {
+                  clear();
+                  identify(crypto.randomUUID());
+                  go("start");
+                }}
+              >
                 Start a session <ArrowRight size={16} />
               </button>
               <button
@@ -282,11 +389,82 @@ export function Pilot() {
               lapses. Participants complete one session each. Log withdrawals
               separately without identifying details.
             </p>
-            <p className="pilot-small">
-              Responses stay in this tab until you leave or refresh. Export
-              before leaving to keep a copy. Use separate sessions for rehearsal
-              and actual participants.
-            </p>
+            {cloud ? (
+              <>
+                <h2>Participant progress</h2>
+                <p>
+                  Only sessions run under your account appear here. Resume at
+                  the last completed step. Unsubmitted quiz answers are not
+                  stored.
+                </p>
+                {participants.length ? (
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Code</th>
+                          <th>Variant</th>
+                          <th>Progress</th>
+                          <th>Score</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {participants.map((p) => {
+                          const r = p.result ? JSON.parse(p.result) : null;
+                          return (
+                            <tr key={p.code}>
+                              <td>{p.code.slice(0, 8)}</td>
+                              <td>
+                                {p.arm === "summary"
+                                  ? "A · Summary"
+                                  : "B · Interactive"}
+                              </td>
+                              <td>
+                                {r ? (
+                                  "Complete"
+                                ) : (
+                                  <button
+                                    className="button secondary"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      clear();
+                                      identify(p.code);
+                                      rate(p.rating - 1);
+                                      assign(p.arm);
+                                      go(p.stage);
+                                    }}
+                                  >
+                                    Resume{" "}
+                                    {p.stage === "read" ? "example" : "quiz"}
+                                  </button>
+                                )}
+                              </td>
+                              <td>
+                                {r
+                                  ? [r.days, r.months, r.action].filter(Boolean)
+                                      .length + " / 3"
+                                  : "—"}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p>No participants yet.</p>
+                )}
+                <a className="text-link" href="#overview">
+                  Return to my plan
+                </a>
+              </>
+            ) : (
+              <p className="pilot-small">
+                Responses stay in this tab until you leave or refresh. Export
+                before leaving to keep a copy. Use separate sessions for
+                rehearsal and actual participants.
+              </p>
+            )}
             <a href="#switch" className="text-link">
               <ArrowLeft size={15} /> Return to job switch check
             </a>
@@ -305,6 +483,13 @@ export function Pilot() {
               which answers were correct. This is voluntary. You may stop before
               submitting.
             </p>
+            {cloud && (
+              <p>
+                The facilitator’s account stores a random code, the assigned
+                version, progress, ratings and scores. Stopping before
+                submission deletes the unfinished record.
+              </p>
+            )}
             <Options
               title={relevance}
               answers={scale}
@@ -312,9 +497,13 @@ export function Pilot() {
               choose={rate}
             />
             <button
-              disabled={before < 0}
+              disabled={busy || before < 0}
               className="button primary"
               onClick={() => {
+                if (cloud) {
+                  void update("read");
+                  return;
+                }
                 assign(
                   crypto.getRandomValues(new Uint8Array(1))[0] < 128
                     ? "summary"
@@ -330,7 +519,11 @@ export function Pilot() {
         {step === "read" && (
           <>
             <Example arm={arm} />
-            <button className="button primary" onClick={() => go("quiz")}>
+            <button
+              className="button primary"
+              disabled={busy}
+              onClick={() => (cloud ? void update("quiz") : go("quiz"))}
+            >
               Try a different example <ArrowRight size={16} />
             </button>
           </>
@@ -360,7 +553,7 @@ export function Pilot() {
             )}
             <button
               className="button primary"
-              disabled={answers.includes(-1)}
+              disabled={busy || answers.includes(-1)}
               onClick={finish}
             >
               Submit answers
@@ -388,7 +581,12 @@ export function Pilot() {
         {step !== "host" && step !== "done" && (
           <button
             className="text-link"
+            disabled={busy}
             onClick={() => {
+              if (cloud && step !== "start") {
+                void update("withdraw");
+                return;
+              }
               clear();
               go("host");
             }}

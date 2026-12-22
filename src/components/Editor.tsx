@@ -1,4 +1,4 @@
-import { pages } from "../pages";
+import { cloud, pages } from "../pages";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
@@ -152,9 +152,11 @@ export function Editor({
         <div className="editor-trust">
           <ShieldCheck size={19} />
           <p>
-            {pages
-              ? "Saved only in this browser tab. Use sample data."
-              : "Saved on the server for this browser session."}
+            {cloud
+              ? "Saved to your private plan when you finish."
+              : pages
+                ? "Saved only in this browser tab. Use sample data."
+                : "Saved on the server for this browser session."}
           </p>
         </div>
       </div>
@@ -211,7 +213,7 @@ export function Editor({
                 {field(
                   "name",
                   "Household nickname",
-                  "For example, Sharma or Our family",
+                  "Choose a household nickname",
                 )}
                 {field("city", "City")}
                 {field(

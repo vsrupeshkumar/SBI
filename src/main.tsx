@@ -1,4 +1,5 @@
-import { pages, browserRequest, clearDemo } from "./pages";
+import { Welcome, Progress, logout } from "./components/Welcome";
+import { cloud, hosted, pages, browserRequest, clearDemo } from "./pages";
 import { Answers } from "./components/Answers";
 import { Comparison, CompareLink } from "./components/Comparison";
 import { todayParts, project } from "./tracker";
@@ -103,7 +104,9 @@ async function request(path: string, options?: RequestInit) {
 
 function App() {
   const [draft, start] = useState<Scenario>();
-  const [routeName, setRouteName] = useState(location.hash);
+  const [routeName, setRouteName] = useState(
+    location.hash || (cloud && location.search === "?study=1" ? "#pilot" : ""),
+  );
   useEffect(() => {
     const route = () => {
       if (location.hash !== "#guide") start(undefined);
@@ -113,8 +116,33 @@ function App() {
     window.addEventListener("hashchange", route);
     return () => window.removeEventListener("hashchange", route);
   }, []);
-  if (!routeName || routeName === "#switch" || routeName === "#guide")
+  const [auth, authenticate] = useState("loading");
+  useEffect(() => {
+    if (cloud)
+      request("/api/session")
+        .then((s) => authenticate(s.signedIn ? "yes" : "no"))
+        .catch(() => authenticate("error"));
+  }, []);
+  if (
+    (!routeName && !cloud && !pages) ||
+    routeName === "#switch" ||
+    routeName === "#guide"
+  )
     return <JobSwitch initial={draft} />;
+  if (cloud && auth === "loading")
+    return <div className="loading">Checking sign-in…</div>;
+  if (cloud && auth === "error")
+    return (
+      <div className="loading">
+        Could not check sign-in.{" "}
+        <button onClick={() => location.reload()}>Retry</button>
+      </div>
+    );
+  if (
+    (cloud && auth === "no") ||
+    (pages && new URLSearchParams(location.search).get("demo") !== "1")
+  )
+    return <Welcome />;
   if (routeName === "#pilot") return <Pilot />;
   return (
     <HouseholdApp
@@ -127,6 +155,7 @@ function App() {
 }
 
 function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
+  const [setup, onboard] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null),
     [revision, setRevision] = useState(0),
     [page, setPage] = useState<Page>(currentPage);
@@ -165,6 +194,10 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
     setError("");
     request("/api/household")
       .then((d) => {
+        if (cloud && !d.profile) {
+          onboard(true);
+          return;
+        }
         setProfile(profileSchema.parse(d.profile));
         setRevision(d.revision);
         setPrepared(false);
@@ -221,6 +254,39 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
 
     window.scrollTo({ top: 0, behavior: "instant" });
   };
+  if (!profile && setup)
+    return (
+      <>
+        <Welcome begin={() => setEdit(true)} />
+        {edit && (
+          <Editor
+            profile={{
+              name: "",
+              city: "",
+              income: Array(12).fill(0),
+              expenses: 0,
+              premium: 0,
+              reserve: 0,
+              cover: 0,
+              debt: 0,
+              savings: 0,
+              supportYears: 1,
+              example: false,
+              checklist: Array(5).fill(false),
+            }}
+            busy={busy}
+            error={error}
+            onClose={() => setEdit(false)}
+            onSave={async (p) => {
+              if (await save(p)) {
+                setEdit(false);
+                go("overview");
+              }
+            }}
+          />
+        )}
+      </>
+    );
   if (!profile)
     return (
       <div className="loading">
@@ -308,9 +374,31 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
         </div>
       </header>
       <main className="container" tabIndex={-1} key={page}>
+        {cloud && (
+          <div className="signed-bar">
+            <b>Private plan · {profile.name}</b>
+            <a href="#pilot">Participant study</a>
+            <a href={logout} target="_top">
+              Log out
+            </a>
+          </div>
+        )}
+        {cloud && page === "overview" && (
+          <Progress
+            steps={[
+              true,
+              !!book?.entries.length,
+              profile.checklist.every(Boolean),
+            ]}
+          />
+        )}
         {pages && (
           <p style={{ padding: "12px 0", fontSize: 14 }}>
-            Public demo · Use sample figures. Planner records stay in this tab.{" "}
+            <a className="text-link" href={hosted}>
+              Log in for a private plan
+            </a>{" "}
+            · Public demo · Use sample figures. Planner records stay in this
+            tab.{" "}
             <button
               className="text-link"
               onClick={() => {
@@ -945,7 +1033,7 @@ function HouseholdApp({ start }: { start: (s: Scenario) => void }) {
           </div>
         )}
         {page === "insights" && <Insights />}
-        {!pages && (
+        {!pages && !cloud && (
           <History
             key={"history-" + revision}
             revision={revision}
@@ -1092,7 +1180,7 @@ function Insights() {
       <div className="pitch-downloads">
         <a
           className="button secondary"
-          href={pages ? "./PITCH.md" : "/api/pitch"}
+          href={pages || cloud ? "./PITCH.md" : "/api/pitch"}
           download
         >
           <Download size={15} />
@@ -1100,7 +1188,7 @@ function Insights() {
         </a>
         <a
           className="button secondary"
-          href={pages ? "./RESEARCH.md" : "/api/research"}
+          href={pages || cloud ? "./RESEARCH.md" : "/api/research"}
           download
         >
           <BookOpen size={15} />

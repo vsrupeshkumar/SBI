@@ -14,7 +14,9 @@ test("Pages runs below /SBI/ without server requests and clears the demo", async
     if (r.status() >= 400 || r.url().includes("/api/")) errors.push(r.url());
   });
   await page.goto(root!);
-  await page.getByRole("link", { name: /Household planner/ }).click();
+  await expect(page.getByText("Log in with ChatGPT")).toBeVisible();
+  await expect(page.getByText(/Sharma/)).toHaveCount(0);
+  await page.getByText("Explore sample plan").click();
   await expect(page.locator(".answers")).toBeVisible();
   await page
     .getByRole("button", { name: "Edit household", exact: true })
@@ -32,7 +34,7 @@ test("Pages runs below /SBI/ without server requests and clears the demo", async
   expect((await download).suggestedFilename()).toContain(".txt");
   await page.getByRole("link", { name: /Compare two savings plans/ }).click();
   await expect(page.locator(".ab-grid")).toBeVisible();
-  await page.goto(root + "#track");
+  await page.goto(root + "?demo=1#track");
   await page.getByLabel("First month").selectOption("0");
   await page.getByLabel("Actually set aside").fill("1200");
   await page.getByLabel("Premium paid from reserve").fill("1200");
@@ -47,7 +49,7 @@ test("Pages runs below /SBI/ without server requests and clears the demo", async
   page.once("dialog", (d) => d.accept());
   await page.getByText("Clear demo data").click();
   await expect(page.getByLabel("First month")).toBeVisible();
-  await page.goto(root + "#overview");
+  await page.goto(root + "?demo=1#overview");
   await expect(page.getByText("Namaste, Sharma family")).toBeVisible();
   expect(errors).toEqual([]);
 });

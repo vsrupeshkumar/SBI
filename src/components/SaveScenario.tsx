@@ -30,10 +30,15 @@ export function SaveScenario({
     try {
       let source = shell;
       if (!source) {
-        const response = await fetch("/Saath-offline.html", {
-          cache: "no-store",
-          redirect: "error",
-        });
+        const response = await fetch(
+          import.meta.env.MODE === "cloud"
+            ? "https://vsrupeshkumar.github.io/SBI/Saath-offline.html"
+            : "/Saath-offline.html",
+          {
+            cache: "no-store",
+            redirect: "error",
+          },
+        );
         if (!response.ok) throw new Error("Offline build unavailable");
         source = await response.text();
       }

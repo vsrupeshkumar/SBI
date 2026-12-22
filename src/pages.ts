@@ -55,3 +55,6 @@ export function browserRequest(path: string, options?: RequestInit) {
   }
   return { book, householdRevision: revision };
 }
+export const cloud = import.meta.env.MODE === "cloud";
+export const hosted =
+  "https://saath-family-planner.recentgear1024.chatgpt.site";
